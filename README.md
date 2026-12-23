@@ -4,6 +4,10 @@ AXCN Banten Hub membantu anggota Avanza Xenia Community Nusantara Regional Bante
 
 **Prototipe untuk Tugas 3 FrontendLab ITTS.** Semua data anggota dan agenda merupakan simulasi. Jangan masukkan data pribadi.
 
+[Demo AXCN Banten Hub](https://eralsadewa.github.io/axcn-hub/)
+
+![Beranda AXCN Banten Hub dengan tombol konfirmasi Kopdar Regional Banten, kabar komunitas, dan agenda](https://raw.githubusercontent.com/ERALSADEWA/axcn-hub/main/preview.jpg)
+
 ## Fitur
 
 - Cari anggota berdasarkan nama, wilayah, dan tipe mobil.
