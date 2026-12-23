@@ -45,7 +45,14 @@ test('Registrasi unik, terpisah antar akun dan tanpa absensi otomatis',()=>{
 })
 test('Render 32 kombinasi halaman, tema dan peran',async()=>{
  await build({logLevel:'error',build:{ssr:'src/main.jsx',outDir:'dist/ssr'}})
- const {App}=await import('../dist/ssr/main.js')
+ const {App,PublicHome}=await import('../dist/ssr/main.js')
+ const home=renderToStaticMarkup(React.createElement(PublicHome))
+ for(const section of ["sejarah","galeri","agenda"])assert.ok(home.includes(`id="${section}"`))
+ assert.match(home,/href="#portal"/)
+ assert.match(home,/href="#acara"/)
+ assert.doesNotMatch(home,/private-photo/)
+ const local=renderToStaticMarkup(React.createElement(PublicHome,{album:{28:"private-photo"}}))
+ assert.match(local,/src="private-photo"/)
  for(const initialRole of ['member','admin','korwil','guest']){
  const initialData=Object.fromEntries(['members','events','posts','profile'].map(k=>[k,handle(seed(),initialRole,"GET",k)]))
  for(const initialDark of [true,false])for(const initialPage of ['Beranda','Acara','Profil','Anggota']){

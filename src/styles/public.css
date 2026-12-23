@@ -1,0 +1,68 @@
+.ax-site{--red:#f54030;--bg:#242424;background:#090909;color:#faf9f6;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+.ax-site a{color:inherit;text-decoration:none;font-weight:650;display:inline-flex;align-items:center;min-height:44px}
+.ax-site a:hover,.ax-site button:hover{color:#ff776d}
+.ax-site :focus-visible{outline:3px solid #ffb051;outline-offset:3px}
+.ax-width{width:min(1160px,90%);margin:auto}
+.ax-line,.ax-top [role],.ax-areas>div{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.ax-top{min-height:88px;font-size:15px;background:#000}
+.ax-site{background:linear-gradient(#000 180px,#101010 780px)}
+.ax-top img{width:96px;display:block}
+.ax-site .ax-action{background:#cf281e;color:white;padding:13px 21px;border-radius:5px;word-spacing:2px}
+.ax-site .ax-action:hover{background:#af2019;color:white}
+.ax-cover{position:relative;isolation:isolate;background:#080808;border-block:1px solid #282828}
+.ax-cover img,.ax-cover:after{position:absolute;right:0;top:0;width:55%;height:100%;object-fit:cover;z-index:-2}
+.ax-cover:after{content:'';z-index:-1;background:linear-gradient(90deg,#080808,transparent 31%)}
+.ax-cover .ax-width{padding:clamp(60px,6vw,105px) 0}
+.ax-site small,.ax-areas{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:750}
+.ax-site small{color:#ffab77}
+.ax-site small:before,.ax-areas strong:before{content:'';display:inline-block;width:6px;height:13px;background:var(--red);transform:skew(-20deg);margin-right:14px;vertical-align:-1px}
+.ax-site h1{font:italic 1000 clamp(72px,9.6vw,142px)/.86 "Arial Black",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.065em;margin:28px 0 24px}
+.ax-site em{color:var(--red)}
+.ax-site p{color:#c3c3c3;font-size:17px;line-height:1.65;max-width:62ch;margin:16px 0 28px}
+.ax-cover p{max-width:min(44%,450px)}
+.ax-cover a{margin-right:22px}
+.ax-areas{background:#1a1a1a;padding:24px 0;font-size:14px}
+.ax-section{padding:72px 0;border-bottom:1px solid #383838}
+.ax-site h2{font-size:clamp(32px,4vw,54px);line-height:1.08;letter-spacing:-.045em;margin:12px 0 24px}
+.ax-history{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
+.ax-history button{width:100%;justify-content:start;gap:20px;border-top:1px solid #363636;border-radius:0;min-height:50px}
+.ax-history button span{margin-left:auto}
+.ax-history button[aria-pressed=true],.ax-event time{color:#ff776d}
+.ax-history figure{margin:0;background:black}
+.ax-history img,.ax-grid img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:#000}
+.ax-history figcaption,.ax-grid span{padding:14px 18px;display:block}
+.ax-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.ax-tabs button{border:1px solid #555;padding:0 15px}
+.ax-tabs [aria-pressed=true]{background:white;color:#111}
+.ax-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.ax-grid button{display:block;overflow:hidden;background:#1d1d1d;padding:0;text-align:left}
+.ax-site dialog{padding:0 12px 10px;border:none;color:white;background:#151515;max-width:94vw}
+.ax-site dialog::backdrop{background:#000d}
+.ax-site dialog img{width:min(88vw,1060px);height:70dvh;object-fit:contain;display:block}
+.ax-site dialog button{min-width:44px}
+.ax-site .ax-event{display:grid;grid-template-columns:1fr 2fr 1.5fr auto;gap:16px;border-top:1px solid #383838;padding:24px 0}
+.ax-event strong{font-size:22px}
+.ax-event span{font-weight:400}
+.ax-site footer{padding:30px 0;font-size:14px}
+@media(max-width:800px){
+ .ax-top{flex-wrap:wrap;gap:0;padding:8px 0}
+ .ax-top [role]{order:3;width:100%;gap:4px;font-size:14px}
+ .ax-top img{width:74px}
+ .ax-cover img,.ax-cover:after{width:100%;height:clamp(245px,68vw,380px)}
+ .ax-cover:after{background:linear-gradient(0deg,#080808,transparent 28%)}
+ .ax-cover .ax-width{padding:clamp(245px,68vw,380px) 0 40px}
+ .ax-site h1{font-size:17vw;margin:18px 0}
+ .ax-site small{font-size:10px;letter-spacing:1px}
+ .ax-cover p{max-width:100%}
+ .ax-site .ax-action{padding:11px 14px}
+ .ax-cover a{margin-right:12px;font-size:14px}
+ .ax-areas>div,.ax-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ .ax-areas{font-size:11px;letter-spacing:1px}
+ .ax-section{padding:42px 0}
+ .ax-history{grid-template-columns:1fr;gap:24px}
+ .ax-site .ax-event{grid-template-columns:1fr auto;gap:5px}
+ .ax-event b{grid-area:1/2}
+ .ax-event span,.ax-event strong{grid-column:1}
+ .ax-grid span{font-size:13px;padding:10px}
+}
+@media(max-width:480px){.ax-grid{grid-template-columns:1fr}}

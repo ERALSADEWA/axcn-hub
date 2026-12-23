@@ -29,7 +29,7 @@ export function App({initialRole='member',initialPage='Beranda',initialData=null
  const hero=data?.events[0]
  return <div className={dark?'app dark':'app'}><div inert={busy?true:undefined}><Navbar {...{page,go,role,dark}} switchRole={r=>{setData(null);setRole(r)}} toggle={()=>{theme(!dark);writeSetting('theme',dark?'light':'dark')}}/>
  <main className="wrap" key={role+page} aria-busy={busy}>
- <div className="notice">Prototipe AXCN · Data simulasi · Gunakan nama fiktif</div>
+ <div className="notice"><a href="#komunitas" style={{color:"inherit"}}>← Situs publik</a> · Prototipe AXCN · Data simulasi · Gunakan nama fiktif</div>
  {error&&<div role="alert">{error} <button onClick={()=>{fail('');reload(retry+1)}}>Coba lagi</button></div>}
  {!data?!error&&<p role="status">Memuat data…</p>:page==='Beranda'?<>
  <section className="hero"><div><strong>{hero.required?'WAJIB UNTUK ANGGOTA':'AGENDA REGIONAL'}</strong>
@@ -44,4 +44,23 @@ export function App({initialRole='member',initialPage='Beranda',initialData=null
  <h1>Profil</h1><article>{ctx.me?<><h2>{ctx.me.name}</h2><p>{roles[role]} · {ctx.me.area}</p><h3>Garasi</h3><p>{ctx.me.car}</p><h3>Acara saya</h3>{data.events.filter(e=>e.registered).map(e=><p key={e.id}>{e.name}</p>)}<button className="link" onClick={()=>go('Acara')}>Lihat agenda</button></>:<p>Pilih akun di menu Demo untuk melihat profil.</p>}</article></>}
  </main></div>{busy&&<div role="status" className="saving">Menyimpan…</div>}</div>
 }
-if(typeof document!=='undefined')createRoot(document.getElementById('root')).render(<App/>)
+
+import PublicHome from './PublicHome.jsx'
+export {PublicHome}
+function Site(){
+ const [route,navigate]=useState(location.hash)
+ useEffect(()=>{
+  const change=()=>navigate(location.hash)
+  window.addEventListener('hashchange',change)
+  return ()=>window.removeEventListener('hashchange',change)
+ },[])
+ useEffect(()=>{
+  const target=document.getElementById(route.slice(1))
+  if(target)target.scrollIntoView()
+  else window.scrollTo(0,0)
+ },[route])
+ return route==='#portal'||route==='#acara'
+  ? <App key={route} initialPage={route==='#acara'?'Acara':'Beranda'}/>
+  : <PublicHome/>
+}
+if(typeof document!=='undefined')createRoot(document.getElementById('root')).render(<Site/>)

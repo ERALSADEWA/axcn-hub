@@ -8,6 +8,14 @@ AXCN Banten Hub membantu anggota Avanza Xenia Community Nusantara Regional Bante
 
 ![Beranda AXCN Banten Hub dengan tombol konfirmasi Kopdar Regional Banten, kabar komunitas, dan agenda](https://raw.githubusercontent.com/ERALSADEWA/axcn-hub/main/preview.jpg)
 
+## Situs publik dan album lokal
+
+Beranda menampilkan identitas AXCN, empat wilayah, sejarah, galeri dan agenda simulasi. Pilih **Portal anggota** untuk membuka tampilan pada tangkapan layar di atas. Pilih **Situs publik** untuk kembali.
+
+- Finder, Wi-Fi dan GitHub Pages memakai versi publik berisi logo komunitas.
+- Jika folder privat `.demo/album/` tersedia, `node bundle.js` juga membuat `AXCN-Lokal.html` untuk ditinjau lewat Finder. File ini memuat foto anggota. Jangan bagikan atau unggah file tersebut.
+- Setelah mengubah tampilan, jalankan build dan buat ulang berkas mandiri sebelum menguji.
+
 ## Fitur
 
 - Cari anggota berdasarkan nama, wilayah, dan tipe mobil.

@@ -22,3 +22,15 @@ test('Pendaftaran tanpa izin penyimpanan tidak membutuhkan jaringan',async()=>{
  assert.equal((await request('member','events'))[0].registered,true)
  assert.equal((await request('guest','events'))[0].registered,false)
 })
+test('Pages sama dengan Finder publik dan bebas foto anggota',()=>{
+ const html=fs.readFileSync('AXCN-Offline.html','utf8')
+ assert.ok(fs.readFileSync('docs/index.html','utf8')===html)
+ assert.doesNotMatch(html,/window\.AXCN_ALBUM=|\/assets\/[\w-]+\.jpg/)
+ assert.match(html,/data:image\/jpeg;base64,/)
+ if(!fs.existsSync('.demo/album'))return
+ const local=fs.readFileSync('AXCN-Lokal.html','utf8')
+ for(const name of fs.readdirSync('.demo/album').filter(n=>/^\d+\.jpg$/.test(n))){
+  const photo=fs.readFileSync('.demo/album/'+name).toString('base64')
+  assert.ok(local.includes(photo)&&!html.includes(photo),name)
+ }
+})

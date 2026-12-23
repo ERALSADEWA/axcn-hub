@@ -9,6 +9,6 @@ function configure(server) {
 }
 
 export default defineConfig({
-  server: {fs: {deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.demo/**']}},
+  server: {fs: {deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.demo/**', '**/AXCN-Lokal.html']}},
   plugins: [{name:'axcn-demo', configureServer:configure, configurePreviewServer:configure}]
 })
