@@ -1,0 +1,50 @@
+export const areas=['Kota Tangerang','Tangkab','Serci 1','Serci 2']
+export function seed(){
+ return {
+  members:['Raka Pradana','Ayu Lestari','Bayu Putra','Sinta Dewi','Dian Ramadhan','Hana Putri','Rizki Maulana','Lia Utami'].map((name,i)=>({id:String(i),name,area:areas[i%4],car:['Avanza','Xenia','Xenia','Avanza','Xenia','Avanza','Avanza','Xenia'][i]})),
+  posts:[
+   {id:'a',author:'Pengurus Regional',tag:'Pengumuman',title:'Persiapan kopdar akhir tahun',body:'Kita kumpul di Tangerang pukul 08.00 WIB. Bawa tumbler dan kursi lipat kalau ada. Jangan lupa konfirmasi kehadiran di menu Acara.',likes:[],comments:[]},
+   {id:'b',author:'Korwil Kota Tangerang',tag:'Tips',title:'Sebelum berangkat konvoi',body:'Cek tekanan ban, lampu, dan persediaan air radiator. Bagikan tips persiapanmu di kolom komentar.',likes:[],comments:[]}],
+  events:[
+   {id:'kopdar',name:'Kopdar Regional Banten',type:'Kopdar',date:'2026-12-27',time:'08.00',place:'Tangerang',required:true},
+   {id:'kopsan',name:'Kopsan sore',type:'Kopsan',date:'2027-01-02',time:'16.00',place:'Serang'},
+   {id:'tour',name:'Touring pesisir Anyer',type:'Touring',date:'2027-01-10',time:'06.30',place:'Anyer',extra:true}],
+  registrations:[]
+ }
+}
+function check(ok,message='Akses ditolak'){if(!ok) throw new Error(message)}
+function field(v,max=80){check(typeof v==='string' && v.trim() && v.length<=max,'Periksa isian formulir.');return v.trim()}
+// Identitas simulasi yang dipilih pengguna, bukan autentikasi produksi.
+export function handle(db,role,method,path,input={}){
+ const actor={member:'0',korwil:'4',admin:'1'}[role]
+ const staff=role==='admin'||role==='korwil'
+ const me=db.members.find(m=>m.id===actor)
+ if(method==='GET'){
+  if(path==='profile')return me?{name:me.name,area:me.area,car:me.car}:null
+  if(path==='members') return db.members.map(({name,area,car})=>({name,area,car}))
+  if(path==='events') return db.events.map(e=>({...e,registered:!!me&&db.registrations.some(r=>r.actor===actor&&r.event===e.id)}))
+  if(path==='posts') return db.posts.map(({likes,...p})=>({...p,count:likes.length,liked:likes.includes(actor)}))
+ }
+ check(method==='POST'&&me)
+ if(path==='members'){
+  check(staff && areas.includes(input.area) && (role==='admin'||input.area===me.area))
+  check(['Avanza','Xenia'].includes(input.car),'Mobil tidak dikenal.')
+  db.members.push({id:'member-'+db.members.length,name:field(input.name),area:input.area,car:input.car})
+ } else if(path==='posts'){
+  check(staff)
+  db.posts.unshift({id:'post-'+db.posts.length,title:field(input.title),body:field(input.body,800),author:role==='admin'?'Pengurus Regional':'Korwil '+me.area,tag:'Pengumuman',comments:[],likes:[]})
+ } else if(path==='likes'||path==='comments'){
+  const p=db.posts.find(p=>p.id===input.id)
+  check(p,'Postingan tidak ditemukan.')
+  if(path==='comments')p.comments.push({name:me.name,text:field(input.text,300)})
+  else p.likes=[...new Set(p.likes.filter(id=>id!==actor).concat(input.like?[actor]:[]))]
+ } else if(path==='registrations'){
+  const event=db.events.find(e=>e.id===input.id)
+  check(event,'Acara tidak ditemukan.')
+  if(db.registrations.some(r=>r.actor===actor&&r.event===event.id))return {exists:true}
+  const passengers=Number(input.passengers)
+  if(event.extra)check(input.passengers!==''&&Number.isInteger(passengers)&&passengers>=0&&passengers<=6,'Isi jumlah penumpang 0–6.')
+  db.registrations.push({actor,event:event.id,...(event.extra?{passengers,car:me.car}:{})})
+ } else throw Error('Rute tidak tersedia.')
+ return {ok:true}
+}
