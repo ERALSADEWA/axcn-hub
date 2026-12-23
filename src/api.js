@@ -20,7 +20,11 @@ export async function request(role,path,data){
   if(data)writeSetting('axcn.v1',JSON.stringify(db))
   return result
  }
- const res=await fetch('/api/'+path,{method,headers:{'x-demo-role':role,'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const headers={'x-demo-role':role}
+ const url='/api/'+path
+ const res=data
+  ? await fetch(url,{method: "POST",headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(data)})
+  : await fetch(url,{method: "GET",headers})
  const result=await res.json()
  if(!res.ok)throw Error(result.error)
  return result
