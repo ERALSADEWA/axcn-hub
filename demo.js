@@ -14,19 +14,48 @@ export function seed(){
 }
 function check(ok,message='Akses ditolak'){if(!ok) throw new Error(message)}
 function field(v,max=80){check(typeof v==='string' && v.trim() && v.length<=max,'Periksa isian formulir.');return v.trim()}
+const baseRoles = {member:'0',admin:'1',korwil:'4'}
+function demoAccounts(db){
+ if(!db.accounts){
+  db.accounts=Object.entries(baseRoles).map(([key,id])=>({key,id}))
+ }
+ return db.accounts.map(account=>{
+  const member=db.members.find(m=>m.id===account.id)
+  if(!member)return null
+  const number=String(db.members.indexOf(member)+1).padStart(3,'0')
+  return {...account,name:member.name,login:'AX-'+number,email:'ax'+number+'@example.com'}
+ }).filter(Boolean)
+}
 // Identitas simulasi yang dipilih pengguna, bukan autentikasi produksi.
 export function handle(db,role,method,path,input={}){
- const actor={member:'0',korwil:'4',admin:'1'}[role]
+ const accounts=demoAccounts(db)
+ if(method==='POST'&&path==='demo-login'){
+  const value=field(input.identifier).toLowerCase()
+  const matches=accounts.filter(a=>[a.login.toLowerCase(),a.email,a.name.toLowerCase()].includes(value))
+  check(matches.length===1,'Gunakan ID atau email demo yang terdaftar dan unik.')
+  return {key:matches[0].key}
+ }
+ const account=accounts.find(a=>a.key===role)
+ const actor=account?.id
  const staff=role==='admin'||role==='korwil'
  const me=db.members.find(m=>m.id===actor)
  if(method==='GET'){
-  if(path==='profile')return me?{name:me.name,area:me.area,car:me.car}:null
+  if(path==='accounts'){
+   check(role==='admin')
+   return db.members.map(m=>({id:m.id,name:m.name,area:m.area,login:accounts.find(a=>a.id===m.id)?.login}))
+  }
+  if(path==='profile')return me?{login:account.login,email:account.email,name:me.name,area:me.area,car:me.car}:null
   if(path==='members') return db.members.map(({name,area,car})=>({name,area,car}))
   if(path==='events') return db.events.map(e=>({...e,registered:!!me&&db.registrations.some(r=>r.actor===actor&&r.event===e.id)}))
   if(path==='posts') return db.posts.map(({likes,...p})=>({...p,count:likes.length,liked:likes.includes(actor)}))
  }
  check(method==='POST'&&me)
- if(path==='members'){
+ if(path==='accounts'){
+  check(role==='admin')
+  check(db.members.some(m=>m.id===input.id),'Anggota tidak ditemukan.')
+  check(!accounts.some(a=>a.id===input.id),'Akun sudah tersedia.')
+  db.accounts.push({id:input.id,key:'user-'+input.id})
+ } else if(path==='members'){
   check(staff && areas.includes(input.area) && (role==='admin'||input.area===me.area))
   check(['Avanza','Xenia'].includes(input.car),'Mobil tidak dikenal.')
   db.members.push({id:'member-'+db.members.length,name:field(input.name),area:input.area,car:input.car})

@@ -1,0 +1,9 @@
+.demo/
+AXCN-*.html
+docs/
+*.zip
+*.sqlite*
+*.command
+.env*
+*.pem
+*.key

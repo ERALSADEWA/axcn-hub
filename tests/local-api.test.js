@@ -66,3 +66,16 @@ test('Data JSON lama diimpor sekali',async t=>{
   writeFileSync(join(dir,'data.json'),JSON.stringify(seed()))
   await serve(dir,async call=>assert.equal((await call('profile','member')).name,'Uji migrasi'))
 })
+
+test('Akun yang dibuat Superadmin tetap bisa dipakai setelah server dimulai ulang',async t=>{
+ const dir=scratch(t)
+ await serve(dir,async call=>{
+  await call('accounts','korwil',{id:'2'},403)
+  await call('accounts','admin',{id:'2'})
+ })
+ await serve(dir,async call=>{
+  const {key}=await call('demo-login','guest',{identifier:'ax003@example.com'})
+  assert.equal((await call('profile',key)).name,'Bayu Putra')
+  await call('accounts',key,undefined,403)
+ })
+})

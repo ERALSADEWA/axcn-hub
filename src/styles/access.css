@@ -1,0 +1,32 @@
+.app.access{display:grid;place-items:center;padding:32px 5%;background:#111}
+.entry{width:min(920px,100%);display:grid;grid-template-columns:42% 58%;border-radius:20px;overflow:hidden;background:white;box-shadow:0 24px 90px #0008}
+.entry-brand{background:black;display:grid;place-items:center;position:relative}
+.entry-brand img{width:86%}
+.entry-brand a{position:absolute;top:24px;left:24px;color:#eee;text-decoration:none;padding:8px}
+.entry-body{padding:clamp(24px,4vw,52px);min-width:0}
+.entry-label,.account-list>small{color:var(--red);font-size:12px;font-weight:750;letter-spacing:1.6px}
+.entry h1{margin:12px 0}
+.entry p:not([role]){color:var(--soft)}
+.entry form{margin:24px 0}
+.entry form label{font-weight:600}
+.entry input{font-weight:400}
+.entry .primary{width:100%}
+.entry [role=alert]{margin-bottom:12px}
+.entry-options{display:flex;gap:8px;margin:10px 0}
+.entry-options button{flex:1;flex-direction:column;gap:2px;border:1px solid var(--line);padding:10px 5px}
+.entry .link{padding:0}
+.member-profile{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.member-profile dl>div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:12px 0}
+.member-profile dt{color:var(--soft)}
+.member-profile dd{margin:0;font-weight:600}
+.account-list button{margin-left:auto;flex:none}
+.account-list input{margin-bottom:12px}
+@media(max-width:740px){
+ .app.access{padding:0;display:block;background:white}
+ .entry,.member-profile{grid-template-columns:1fr;border-radius:0;box-shadow:none;gap:0}
+ .entry-brand{height:116px}
+ .entry-brand img{width:116px;justify-self:end;margin-right:24px}
+ .entry-brand a{left:14px;top:38px}
+ .entry-options button{font-size:13px}
+ .entry-body{padding:24px 5%}
+}

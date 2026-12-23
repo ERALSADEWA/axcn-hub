@@ -1,0 +1,80 @@
+import React,{useState} from 'react'
+import {request} from './api.js'
+import banten from './assets/banten.jpg'
+import Avatar from './Avatar.jsx'
+import {roles} from './Navbar.jsx'
+import './styles/access.css'
+
+const examples=[['Anggota','AX-001'],['Korwil','AX-005'],['Superadmin','AX-002']]
+export function Login({enter}){
+ const [identifier,setIdentifier]=useState('')
+ const [error,setError]=useState('')
+ const [pending,setPending]=useState(false)
+ async function login(value){
+  setPending(true)
+  setError('')
+  try{
+   const result=await request('guest','demo-login',{identifier:value})
+   enter(result.key)
+  }catch(err){setError(err.message)}
+  finally{setPending(false)}
+ }
+ return <main className="app access">
+  <div className="entry">
+   <div className="entry-brand"><img src={banten} alt="AXCN Banten"/><a href="#komunitas">← Situs publik</a></div>
+   <div className="entry-body">
+    <strong className="entry-label">PORTAL ANGGOTA · DEMO</strong>
+    <h1>Masuk ke AXCN</h1>
+    <p>Gunakan data fiktif. Hanya Superadmin yang bisa membuat akun.</p>
+    <form onSubmit={e=>{e.preventDefault();login(identifier)}}>
+     <label>Nama lengkap, ID atau email demo
+      <input value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="Contoh: AX-001" required maxLength={80} autoComplete="off" autoCapitalize="none"/>
+     </label>
+     {error&&<p role="alert">{error}</p>}
+     <button className="primary" disabled={pending}>Masuk demo →</button>
+    </form>
+    <small>Atau coba langsung sebagai</small>
+    <div className="entry-options">{examples.map(([name,id])=>
+     <button key={id} disabled={pending} onClick={()=>login(id)}>{name}<small>{id}</small></button>)}</div>
+    <button className="link" disabled={pending} onClick={()=>enter('guest')}>Lanjut sebagai pengunjung →</button>
+   </div>
+  </div>
+ </main>
+}
+
+export function Accounts({accounts,save}){
+ const [q,search]=useState('')
+ const [notice,setNotice]=useState('')
+ const active=accounts.filter(a=>a.login).length
+ const shown=accounts.filter(a=>[a.name,a.login,a.area].some(v=>v?.toLowerCase().includes(q.trim().toLowerCase())))
+ return <article className="account-list">
+  <small>SUPERADMIN</small><h2>Kelola akun</h2>
+  <p>{active} akun aktif · {accounts.length-active} anggota tanpa akun</p>
+  <input type="search" aria-label="Cari akun" placeholder="Cari nama, ID atau wilayah" value={q} onChange={e=>search(e.target.value)}/>
+  {notice&&<p role="status">{notice}</p>}
+  {!shown.length&&<p>Anggota tidak ditemukan.</p>}
+  {shown.map(a=><div className="person row" key={a.id}>
+   <div>{a.name}<small>{a.area}</small></div>
+   {a.login?<span>{a.login}</span>:<button className="link" onClick={async()=>{
+    if(await save('accounts',{id:a.id}))setNotice('Akun untuk '+a.name+' dibuat. Gunakan ID pada baris anggota untuk masuk.')
+   }}>Buat akun</button>}
+  </div>)}
+ </article>
+}
+
+export function Profile({me,role,events,go,logout}){
+ if(!me)return <article><h2>Mode pengunjung</h2><button className="link" onClick={logout}>Masuk ke portal</button></article>
+ const joined=events.filter(e=>e.registered)
+ return <div className="member-profile">
+  <article>
+   <div className="row"><Avatar name={me.name}/><div><h2>{me.name}</h2><small>{roles[role]||'Anggota'} · {me.area}</small></div></div>
+   <dl>{[['ID demo',me.login],['Email demo',me.email],['Mobil',me.car]].map(([label,value])=>
+    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+   <button className="link" onClick={logout}>Keluar dari demo</button>
+  </article>
+  <article><h2>Acara saya</h2>
+   {joined.length?joined.map(e=><p key={e.id}><b>{e.name}</b><small>{e.place} · {e.time} WIB</small></p>):<p>Belum ada acara yang kamu ikuti.</p>}
+   <button className="primary" onClick={()=>go('Acara')}>Lihat agenda →</button>
+  </article>
+ </div>
+}

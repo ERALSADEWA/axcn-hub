@@ -18,14 +18,32 @@ Beranda menampilkan identitas AXCN, empat wilayah, sejarah, galeri dan agenda si
 
 ## Fitur
 
+Di beranda, Superadmin dapat membuka daftar anggota tanpa akun, Korwil melihat jumlah anggota wilayahnya, dan anggota dapat membuka daftar acara yang diikuti. Filter kabar menampilkan pengumuman atau tips. Kembali ke situs publik mengakhiri sesi demo.
+
 - Cari anggota berdasarkan nama, wilayah, dan tipe mobil.
 - Baca pengumuman, beri tanda suka, atau tulis komentar. Hanya pengurus yang bisa menerbitkan pengumuman.
 - Konfirmasi Kopdar dari beranda, daftar Kopsan, atau isi jumlah penumpang untuk touring.
 - Lihat kendaraan dan daftar kegiatan yang diikuti di halaman Profil.
 
+## Mencoba akun simulasi
+
+Masuk dengan nama lengkap, ID atau email fiktif. Contohnya Raka Pradana, AX-001 atau ax001@example.com. Untuk nama yang sama, gunakan ID atau email. Tiga akun awal tersedia melalui tombol cepat.
+
+| Peran | ID demo |
+| --- | --- |
+| Anggota | AX-001 |
+| Korwil Kota Tangerang | AX-005 |
+| Superadmin | AX-002 |
+
+1. Masuk sebagai Superadmin. Di **Anggota → Kelola akun**, cari Bayu Putra dan pilih **Buat akun**.
+2. Catat ID yang muncul, lalu pilih **Keluar**. Masuk dengan ID tersebut dan periksa **Profil**.
+3. Korwil dapat menambah data anggota di wilayah sendiri. Pembuatan akun terpisah dan khusus Superadmin.
+
+Endpoint simulasi POST `/api/demo-login` dan GET/POST `/api/accounts` membantu pengujian tanpa kata sandi. Untuk produksi, ganti login simulasi dengan sesi terverifikasi dan periksa hak akses di server. Jangan gunakan data asli.
+
 ## Cara menjalankan
 
-Buka `AXCN-Offline.html` untuk mencoba demo tanpa instalasi. Pilih Member di menu Demo, tekan **Konfirmasi hadir**, lalu buka **Profil** untuk memeriksa hasilnya. Konfirmasi ini belum mencatat kehadiran di lokasi.
+Buka `AXCN-Offline.html` untuk mencoba demo tanpa instalasi. Pilih **Portal anggota → Anggota**, tekan **Konfirmasi hadir**, lalu buka **Profil** untuk memeriksa hasilnya. Konfirmasi ini belum mencatat kehadiran di lokasi.
 
 Untuk menjalankan aplikasi dengan API lokal, gunakan Node.js 24 atau lebih baru dan npm, lalu jalankan dari folder proyek.
 
@@ -34,7 +52,7 @@ npm ci
 npm run dev
 ```
 
-Buka alamat lokal yang ditampilkan Vite. Pilih peran Super Admin di menu Demo, buka **Anggota**, lalu tambahkan nama fiktif. Hentikan server dengan Ctrl+C dan jalankan kembali `npm run dev`. Cari nama tadi untuk memeriksa bahwa SQLite menyimpan perubahan. Untuk menguji proyek dan membuat ulang demo mandiri, jalankan perintah berikut.
+Buka alamat lokal yang ditampilkan Vite. Pilih **Portal anggota → Superadmin**, buka **Anggota**, lalu tambahkan nama fiktif. Hentikan server dengan Ctrl+C dan jalankan kembali `npm run dev`. Cari nama tadi untuk memeriksa bahwa SQLite menyimpan perubahan. Untuk menguji proyek dan membuat ulang demo mandiri, jalankan perintah berikut.
 
 ```bash
 npm run build
@@ -91,4 +109,10 @@ Uji bersama dengan dua akun berbeda. Pastikan perubahan terlihat lintas perangka
 
 ## Batasan demo
 
-GitHub Pages, Finder dan launcher Wi-Fi memakai penyimpanan browser masing-masing. SQLite hanya aktif lewat server lokal Vite. Menu Demo memungkinkan pengguna memilih peran sendiri. Gunakan data fiktif dan jalankan server di komputer sendiri. Autentikasi produksi dan unggah gambar belum tersedia. Prototipe ini dibuat dengan bantuan AI.
+GitHub Pages, Finder dan launcher Wi-Fi memakai penyimpanan browser masing-masing. SQLite hanya aktif lewat server lokal Vite. Tombol masuk cepat memungkinkan siapa pun mencoba semua peran. Gunakan data fiktif dan jalankan server di komputer sendiri. Autentikasi produksi dan unggah gambar belum tersedia. Prototipe ini dibuat dengan bantuan AI.
+
+## Mode uji Vercel
+
+Konfigurasi Vercel menjalankan `npm run build -- --mode demo` dan menyajikan `dist/`. Portal memakai data fiktif per browser sehingga bisa diuji sebelum API tersedia. Perubahan tidak tersinkron antarperangkat. Gunakan `npm run dev` untuk pengujian SQLite lokal.
+
+Saat API siap, uji di cabang integrasi dengan mengganti perintah build di `vercel.json` menjadi `npm run build`. Hubungkan sesi pengguna, hapus pemilihan peran demo dan header simulasi dari alur online, lalu uji pembatasan akses sebelum rilis.

@@ -56,12 +56,49 @@ test('Render 32 kombinasi halaman, tema dan peran',async()=>{
  for(const initialRole of ['member','admin','korwil','guest']){
  const initialData=Object.fromEntries(['members','events','posts','profile'].map(k=>[k,handle(seed(),initialRole,"GET",k)]))
  for(const initialDark of [true,false])for(const initialPage of ['Beranda','Acara','Profil','Anggota']){
+ if(initialRole==="admin")initialData.accounts=handle(seed(),"admin","GET","accounts")
  const html=renderToStaticMarkup(React.createElement(App,{initialRole,initialData,initialPage,initialDark}))
  assert.ok(html.includes('aria-current="page"'))
  assert.equal(html.includes('class="app dark"'),initialDark)
+ if(initialPage==="Beranda"){
+  assert.ok(html.includes("Jenis kabar"))
+  assert.ok(html.includes({admin:"5 anggota tanpa akun",korwil:"2 anggota di wilayah saya",member:"0 acara saya",guest:"8 anggota"}[initialRole]))
+ }
  if(initialPage==='Beranda')assert.equal(html.includes('Tulis kabar'),['admin','korwil'].includes(initialRole))
  if(initialPage==='Anggota')assert.equal(html.includes('Tambah anggota'),['admin','korwil'].includes(initialRole))
  if(initialPage==='Acara')assert.equal(html.includes('Jumlah penumpang'),initialRole!=='guest')
  }
  }
+})
+
+test('Nama, ID dan email demo mengenali akun yang sama dan menolak nama ganda',()=>{
+ const state=seed()
+ const login=identifier=>handle(state,'guest','POST','demo-login',{identifier}).key
+ for(const identifier of [' Raka Pradana ','ax-001','AX001@EXAMPLE.COM'])assert.equal(login(identifier),'member')
+ assert.equal(login('AX-002'),'admin')
+ assert.equal(login('AX-005'),'korwil')
+ assert.throws(()=>login('AX-003'))
+ handle(state,'admin','POST','members',{name:'Raka Pradana',area:areas[1],car:'Xenia'})
+ handle(state,'admin','POST','accounts',{id:'member-8'})
+ assert.throws(()=>login('Raka Pradana'))
+ assert.equal(login('AX-001'),'member')
+ assert.notEqual(login('AX-009'),'member')
+})
+
+test('Hanya admin demo bisa membuat akun, tanpa memberikan hak admin kepada anggota',()=>{
+ const state=seed()
+ for(const role of ['guest','member','korwil']){
+  assert.throws(()=>handle(state,role,'GET','accounts'))
+  assert.throws(()=>handle(state,role,'POST','accounts',{id:'2'}))
+ }
+ const create=id=>handle(state,'admin','POST','accounts',{id,role:'admin'})
+ assert.throws(()=>create('absent'))
+ create('2')
+ assert.throws(()=>create('2'))
+ const {key}=handle(state,'guest','POST','demo-login',{identifier:'AX-003'})
+ assert.throws(()=>handle(state,key,'POST','accounts',{id:'3'}))
+ assert.equal(handle(state,key,'GET','profile').name,'Bayu Putra')
+ handle(state,key,'POST','registrations',{id:'kopdar'})
+ assert.equal(handle(state,'member','GET','events')[0].registered,false)
+ assert.equal(handle(state,key,'GET','events')[0].registered,true)
 })

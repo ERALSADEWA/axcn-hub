@@ -8,7 +8,15 @@ function configure(server) {
   server.httpServer?.once('close', api.close)
 }
 
-export default defineConfig({
+export default defineConfig(({mode})=>({
   server: {fs: {deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.demo/**', '**/AXCN-Lokal.html']}},
-  plugins: [{name:'axcn-demo', configureServer:configure, configurePreviewServer:configure}]
-})
+  plugins: [
+    mode === "demo" && {
+      name: "axcn-browser-demo",
+      apply: "build",
+      transformIndexHtml(){
+        return [{tag:"script", children:"window.AXCN_OFFLINE=true", injectTo:"head-prepend"}]
+      }
+    },
+    {name:'axcn-demo', configureServer:configure, configurePreviewServer:configure}]
+}))
