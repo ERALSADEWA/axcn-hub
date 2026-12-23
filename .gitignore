@@ -1,0 +1,35 @@
+# Dependensi, build, dan cache pengujian
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Konfigurasi privat dan data lokal
+.env
+.env.*
+!.env.example
+.demo/
+*.pem
+*.key
+*.p12
+.vercel/
+.netlify/
+.npmrc
+
+# Sistem operasi dan editor
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+
+# Salinan rilis dan alat lokal
+*.zip
+AXCN-Demo.html
+docs/panduan-pengujian.md
+Kirim-AXCN.command
+
+# docs/index.html dan AXCN-Offline.html diperlukan untuk Pages dan Finder.
