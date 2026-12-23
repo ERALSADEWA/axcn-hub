@@ -18,7 +18,7 @@ function Overview({data,role,go}){
  return <div className="overview">
   <div className="row">
    {me&&<Avatar name={me.name}/>}
-   <div><small>{roles[role]||'Anggota'}{me&&' · '+me.login}</small>
+   <div><small>{role==='korwil'?'Korwil '+me.area:roles[role]||'Anggota'}{me&&' · '+me.login}</small>
    <h1>{me?'Halo, '+me.name:'Selamat datang di AXCN Banten'}</h1></div>
   </div>
   <button className="link" onClick={()=>go(action[1],action[2])}>{action[0]} →</button>

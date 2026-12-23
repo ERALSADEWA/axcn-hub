@@ -64,7 +64,7 @@ export default function PublicHome({album=globalThis.AXCN_ALBUM||{}}) {
       <div className="ax-width">
         <small>Avanza Xenia Community Nusantara</small>
         <h1>AXCN<br/><em>Banten</em></h1>
-        <p>Empat wilayah, satu keluarga. Dari kopi santai sampai touring, kami bertemu untuk berbagi cerita dan pengalaman di jalan.</p>
+        <p>Tiga wilayah, satu keluarga. Dari kopi santai sampai touring, kami bertemu untuk berbagi cerita dan pengalaman di jalan.</p>
         <a className="ax-action" href="#galeri">Jelajahi galeri ↓</a>
         <a href="#agenda">Lihat agenda</a>
       </div>

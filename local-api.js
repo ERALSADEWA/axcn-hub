@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { areas, handle, seed } from './demo.js'
+import { areas, handle, seed, normalizeArea } from './demo.js'
 
 export function openDemo(directory) {
   mkdirSync(directory, { recursive: true })
@@ -21,7 +21,7 @@ export function openDemo(directory) {
   const add = db.prepare('INSERT INTO members VALUES (?, ?, ?, ?)')
   const list = db.prepare('SELECT id, name, area, car FROM members ORDER BY rowid')
   const state = db.prepare('SELECT data FROM demo_state WHERE id=1')
-  function append({id,name,area,car}) { add.run(id,name,area,car) }
+  function append({id,name,area,car}) { add.run(id,name,normalizeArea(area),car) }
   function transaction(work) {
     db.exec('BEGIN IMMEDIATE')
     try {
@@ -35,7 +35,14 @@ export function openDemo(directory) {
   }
   try {
     transaction(() => {
-      if (state.get()) return
+      if (state.get()) {
+        db.exec(`
+          INSERT OR IGNORE INTO areas(name) VALUES ('Serci');
+          UPDATE members SET area='Serci' WHERE area IN ('Serci 1','Serci 2');
+          DELETE FROM areas WHERE name IN ('Serci 1','Serci 2');
+        `)
+        return
+      }
       const legacy = join(directory, 'data.json')
       const {members, posts, events, registrations} = existsSync(legacy)
         ? JSON.parse(readFileSync(legacy, 'utf8')) : seed()

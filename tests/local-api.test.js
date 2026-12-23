@@ -34,7 +34,7 @@ async function serve(dir, work) {
 
 test('SQLite menjaga data lintas restart dan menolak penambahan di luar wilayah',async t=>{
   const dir = scratch(t)
-  const member = {name:'Contoh Demo',area:'Serci 1',car:'Xenia'}
+  const member = {name:'Contoh Demo',area:'Serci',car:'Xenia'}
   await serve(dir,async call=>{
     assert.equal((await call('members')).length,8)
     await call('members','korwil',member,403)
@@ -77,5 +77,24 @@ test('Akun yang dibuat Superadmin tetap bisa dipakai setelah server dimulai ulan
   const {key}=await call('demo-login','guest',{identifier:'ax003@example.com'})
   assert.equal((await call('profile',key)).name,'Bayu Putra')
   await call('accounts',key,undefined,403)
+ })
+})
+
+test('Migrasi SQLite menyatukan dua label Serci tanpa kehilangan anggota atau akun',async t=>{
+ const dir=scratch(t)
+ await serve(dir,async call=>await call('accounts','admin',{id:'2'}))
+ const {DatabaseSync}=await import('node:sqlite')
+ const db=new DatabaseSync(join(dir,'axcn.sqlite'))
+ try{
+  db.exec(`INSERT INTO areas VALUES ('Serci 1'),('Serci 2');
+   UPDATE members SET area=CASE WHEN id IN ('2','6') THEN 'Serci 1' ELSE 'Serci 2' END WHERE area='Serci';
+   DELETE FROM areas WHERE name='Serci';`)
+ }finally{db.close()}
+ for(let i=0;i<2;i++)await serve(dir,async call=>{
+  const members=await call('members')
+  assert.equal(members.length,8)
+  assert.equal(members.filter(m=>m.area==='Serci').length,4)
+  assert.equal((await call('profile','user-2')).name,'Bayu Putra')
+  for(const key of ['user-6','user-7'])assert.equal((await call('profile',key)).korwil,true)
  })
 })

@@ -1,6 +1,6 @@
 import React from 'react'
 import Icon from './Icon.jsx'
-export const roles={member:'Member',guest:'Pengunjung',korwil:'Korwil Kota Tangerang',admin:'Super Admin'}
+export const roles={member:'Member',guest:'Pengunjung',korwil:'Korwil',admin:'Super Admin'}
 const pages=['Beranda','Anggota','Acara','Profil']
 export default function Navbar({page,go,role,logout,dark,toggle}){
  return <header><div className="wrap bar"><button className="brand" onClick={()=>go('Beranda')}>AXCN <small>BANTEN</small></button>

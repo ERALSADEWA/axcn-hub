@@ -10,7 +10,7 @@ AXCN Banten Hub membantu anggota Avanza Xenia Community Nusantara Regional Bante
 
 ## Situs publik dan album lokal
 
-Beranda menampilkan identitas AXCN, empat wilayah, sejarah, galeri dan agenda simulasi. Pilih **Portal anggota** untuk membuka tampilan pada tangkapan layar di atas. Pilih **Situs publik** untuk kembali.
+Beranda menampilkan identitas AXCN, tiga wilayah, sejarah, galeri dan agenda simulasi. Pilih **Portal anggota** untuk membuka tampilan pada tangkapan layar di atas. Pilih **Situs publik** untuk kembali.
 
 - Finder, Wi-Fi dan GitHub Pages memakai versi publik berisi logo komunitas.
 - Jika folder privat `.demo/album/` tersedia, `node bundle.js` juga membuat `AXCN-Lokal.html` untuk ditinjau lewat Finder. File ini memuat foto anggota. Jangan bagikan atau unggah file tersebut.
@@ -33,6 +33,7 @@ Masuk dengan nama lengkap, ID atau email fiktif. Contohnya Raka Pradana, AX-001 
 | --- | --- |
 | Anggota | AX-001 |
 | Korwil Kota Tangerang | AX-005 |
+| Dua Korwil Serci | AX-007 dan AX-008 |
 | Superadmin | AX-002 |
 
 1. Masuk sebagai Superadmin. Di **Anggota → Kelola akun**, cari Bayu Putra dan pilih **Buat akun**.
@@ -85,12 +86,12 @@ BIMAKARA, Institut Teknologi Tangerang Selatan
 
 ## Database lokal
 
-Saat server Vite pertama kali berjalan, aplikasi membuat `.demo/axcn.sqlite` dengan tabel `areas` dan `members`. Delapan anggota fiktif tersebar di empat wilayah. Jika ada `.demo/data.json` dari versi sebelumnya, aplikasi mengimpor isinya sekali dan membiarkan file asal tetap utuh. Tabel sementara `demo_state` menyimpan kabar, interaksi, agenda dan pendaftaran sebagai JSON. Folder `.demo/` diabaikan Git.
+Saat server Vite pertama kali berjalan, aplikasi membuat `.demo/axcn.sqlite` dengan tabel `areas` dan `members`. Delapan anggota fiktif tersebar di tiga wilayah. Jika ada `.demo/data.json` dari versi sebelumnya, aplikasi mengimpor isinya sekali dan membiarkan file asal tetap utuh. Tabel sementara `demo_state` menyimpan kabar, interaksi, agenda dan pendaftaran sebagai JSON. Folder `.demo/` diabaikan Git.
 
 ## Panduan integrasi untuk Opung
 
 1. Siapkan login dan sesi. Tentukan hak akses di server dari akun pengguna. Header `x-demo-role` hanya untuk simulasi lokal.
-2. Sepakati pemetaan ID akun ke ID anggota dengan Eral. Hubungkan API ke tabel anggota dan wilayah. Batasi Korwil ke wilayahnya dan tampilkan hanya nama, wilayah dan mobil di direktori publik.
+2. Serci adalah satu wilayah dengan dua Korwil. Izinkan beberapa akun Korwil mengacu ke wilayah yang sama. Sepakati pemetaan ID akun ke ID anggota dengan Eral. Hubungkan API ke tabel anggota dan wilayah. Batasi Korwil ke wilayahnya dan tampilkan hanya nama, wilayah dan mobil di direktori publik.
 3. Buat migrasi untuk akun, kabar, komentar, suka, acara, pendaftaran dan metadata gambar. Cegah pendaftaran ganda dengan pasangan ID anggota dan acara yang unik. Pisahkan pendaftaran dari absensi.
 4. Implementasikan endpoint berikut dengan format respons yang digunakan `src/api.js` dan `demo.js`. Validasi input dan kembalikan kesalahan sebagai `{"error":"pesan"}`.
 5. Tambahkan unggah gambar dengan batas ukuran, validasi tipe dan izin akses. Siapkan server uji, dokumentasi variabel lingkungan tanpa kunci rahasia, serta contoh respons untuk Eral.

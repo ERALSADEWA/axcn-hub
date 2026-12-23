@@ -8,7 +8,7 @@ import {renderToStaticMarkup} from 'react-dom/server'
 const db=seed()
 const get=(role,path)=>handle(db,role,'GET',path)
 const post=(role,path,data)=>handle(db,role,'POST',path,data)
-test('Delapan anggota dummy di empat wilayah dan hanya tiga kolom publik',()=>{
+test('Delapan anggota dummy di tiga wilayah dan hanya tiga kolom publik',()=>{
  const members=get('guest','members')
  assert.equal(members.length,8)
  assert.deepEqual([...new Set(members.map(m=>m.area))],areas)
@@ -16,7 +16,7 @@ test('Delapan anggota dummy di empat wilayah dan hanya tiga kolom publik',()=>{
  assert.equal(get('guest','profile'),null)
 })
 test('Cakupan Korwil dan nama sama',()=>{
- const entry={name:'Raka Pradana',area:'Serci 2',car:'Xenia'}
+ const entry={name:'Raka Pradana',area:'Serci',car:'Xenia'}
  for(const r of ['guest','member','korwil'])assert.throws(()=>post(r,'members',entry))
  post('admin','members',entry)
  post('korwil','members',{...entry,area:areas[0]})
@@ -62,7 +62,7 @@ test('Render 32 kombinasi halaman, tema dan peran',async()=>{
  assert.equal(html.includes('class="app dark"'),initialDark)
  if(initialPage==="Beranda"){
   assert.ok(html.includes("Jenis kabar"))
-  assert.ok(html.includes({admin:"5 anggota tanpa akun",korwil:"2 anggota di wilayah saya",member:"0 acara saya",guest:"8 anggota"}[initialRole]))
+  assert.ok(html.includes({admin:"3 anggota tanpa akun",korwil:"2 anggota di wilayah saya",member:"0 acara saya",guest:"8 anggota"}[initialRole]))
  }
  if(initialPage==='Beranda')assert.equal(html.includes('Tulis kabar'),['admin','korwil'].includes(initialRole))
  if(initialPage==='Anggota')assert.equal(html.includes('Tambah anggota'),['admin','korwil'].includes(initialRole))
@@ -101,4 +101,26 @@ test('Hanya admin demo bisa membuat akun, tanpa memberikan hak admin kepada angg
  handle(state,key,'POST','registrations',{id:'kopdar'})
  assert.equal(handle(state,'member','GET','events')[0].registered,false)
  assert.equal(handle(state,key,'GET','events')[0].registered,true)
+})
+
+test('Dua Korwil Serci mengelola satu wilayah dengan riwayat masing-masing',()=>{
+ const state=seed()
+ state.accounts=[{key:'korwil',id:'4'},{key:'user-6',id:'6'}]
+ state.members[6].area='Serci 1'
+ state.members[7].area='Serci 2'
+ const keys=['AX-007','AX-008'].map(identifier=>handle(state,'guest','POST','demo-login',{identifier}).key)
+ assert.notEqual(keys[0],keys[1])
+ assert.deepEqual(areas,['Kota Tangerang','Tangkab','Serci'])
+ for(const key of keys){
+  const profile=handle(state,key,'GET','profile')
+  assert.equal(profile.area,'Serci')
+  assert.equal(profile.korwil,true)
+  const add=area=>handle(state,key,'POST','members',{name:'Contoh',area,car:'Xenia'})
+  add('Serci')
+  for(const other of ['Kota Tangerang','Tangkab','Serci 1','Serci 2'])assert.throws(()=>add(other))
+  assert.throws(()=>handle(state,key,'POST','accounts',{id:'2'}))
+ }
+ assert.equal(handle(state,keys[1],'GET','members').filter(m=>m.area==='Serci').length,6)
+ handle(state,keys[0],'POST','registrations',{id:'kopdar'})
+ assert.equal(handle(state,keys[1],'GET','events')[0].registered,false)
 })

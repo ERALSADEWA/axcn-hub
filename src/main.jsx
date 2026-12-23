@@ -25,7 +25,7 @@ export function App({logout,initialRole='member',initialPage='Beranda',initialDa
   try{await request(role,path,body);setData(await load());return true}
   catch(e){fail(e.message);return false}finally{wait(false)}
  }
- const ctx={role,save,guest:role==='guest',me:data?.profile}
+ const ctx={role:data?.profile?.korwil?'korwil':role,save,guest:role==='guest',me:data?.profile}
  return <div className={dark?'app dark':'app'}><div inert={busy?true:undefined}><Navbar {...{page,go,role,dark}} logout={logout} toggle={()=>{theme(!dark);writeSetting('theme',dark?'light':'dark')}}/>
  <main className="wrap" key={role+page} aria-busy={busy}>
  <div className="notice"><a href="#komunitas" style={{color:"inherit"}}>← Situs publik</a> · Prototipe AXCN · Data simulasi · Gunakan nama fiktif</div>

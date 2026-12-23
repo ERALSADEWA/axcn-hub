@@ -36,6 +36,7 @@ export function Login({enter}){
     <small>Atau coba langsung sebagai</small>
     <div className="entry-options">{examples.map(([name,id])=>
      <button key={id} disabled={pending} onClick={()=>login(id)}>{name}<small>{id}</small></button>)}</div>
+    <small>Korwil Serci dapat dicoba lewat ID AX-007 atau AX-008.</small>
     <button className="link" disabled={pending} onClick={()=>enter('guest')}>Lanjut sebagai pengunjung →</button>
    </div>
   </div>

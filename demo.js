@@ -1,7 +1,10 @@
-export const areas=['Kota Tangerang','Tangkab','Serci 1','Serci 2']
+export const areas=['Kota Tangerang','Tangkab','Serci']
+export function normalizeArea(area){
+ return /^Serci [12]$/i.test(area)?'Serci':area
+}
 export function seed(){
  return {
-  members:['Raka Pradana','Ayu Lestari','Bayu Putra','Sinta Dewi','Dian Ramadhan','Hana Putri','Rizki Maulana','Lia Utami'].map((name,i)=>({id:String(i),name,area:areas[i%4],car:['Avanza','Xenia','Xenia','Avanza','Xenia','Avanza','Avanza','Xenia'][i]})),
+  members:['Raka Pradana','Ayu Lestari','Bayu Putra','Sinta Dewi','Dian Ramadhan','Hana Putri','Rizki Maulana','Lia Utami'].map((name,i)=>({id:String(i),name,area:areas[[0,1,2,2,0,1,2,2][i]],car:['Avanza','Xenia','Xenia','Avanza','Xenia','Avanza','Avanza','Xenia'][i]})),
   posts:[
    {id:'a',author:'Pengurus Regional',tag:'Pengumuman',title:'Persiapan kopdar akhir tahun',body:'Kita kumpul di Tangerang pukul 08.00 WIB. Bawa tumbler dan kursi lipat kalau ada. Jangan lupa konfirmasi kehadiran di menu Acara.',likes:[],comments:[]},
    {id:'b',author:'Korwil Kota Tangerang',tag:'Tips',title:'Sebelum berangkat konvoi',body:'Cek tekanan ban, lampu, dan persediaan air radiator. Bagikan tips persiapanmu di kolom komentar.',likes:[],comments:[]}],
@@ -19,6 +22,11 @@ function demoAccounts(db){
  if(!db.accounts){
   db.accounts=Object.entries(baseRoles).map(([key,id])=>({key,id}))
  }
+ // Dua anggota fiktif mewakili dua koordinator untuk wilayah yang sama.
+ for(const id of ['6','7']){
+  if(db.members.some(m=>m.id===id&&m.area==='Serci')&&!db.accounts.some(a=>a.id===id))
+   db.accounts.push({key:'user-'+id,id})
+ }
  return db.accounts.map(account=>{
   const member=db.members.find(m=>m.id===account.id)
   if(!member)return null
@@ -28,6 +36,7 @@ function demoAccounts(db){
 }
 // Identitas simulasi yang dipilih pengguna, bukan autentikasi produksi.
 export function handle(db,role,method,path,input={}){
+ for(const member of db.members)member.area=normalizeArea(member.area)
  const accounts=demoAccounts(db)
  if(method==='POST'&&path==='demo-login'){
   const value=field(input.identifier).toLowerCase()
@@ -37,14 +46,15 @@ export function handle(db,role,method,path,input={}){
  }
  const account=accounts.find(a=>a.key===role)
  const actor=account?.id
- const staff=role==='admin'||role==='korwil'
  const me=db.members.find(m=>m.id===actor)
+ const korwil=role==='korwil'||(me?.area==='Serci'&&['6','7'].includes(actor))
+ const staff=role==='admin'||korwil
  if(method==='GET'){
   if(path==='accounts'){
    check(role==='admin')
    return db.members.map(m=>({id:m.id,name:m.name,area:m.area,login:accounts.find(a=>a.id===m.id)?.login}))
   }
-  if(path==='profile')return me?{login:account.login,email:account.email,name:me.name,area:me.area,car:me.car}:null
+  if(path==='profile')return me?{korwil,login:account.login,email:account.email,name:me.name,area:me.area,car:me.car}:null
   if(path==='members') return db.members.map(({name,area,car})=>({name,area,car}))
   if(path==='events') return db.events.map(e=>({...e,registered:!!me&&db.registrations.some(r=>r.actor===actor&&r.event===e.id)}))
   if(path==='posts') return db.posts.map(({likes,...p})=>({...p,count:likes.length,liked:likes.includes(actor)}))
