@@ -19,14 +19,14 @@ AXCN Banten Hub membantu anggota Avanza Xenia Community Nusantara Regional Bante
 
 Buka `AXCN-Offline.html` untuk mencoba demo tanpa instalasi. Pilih Member di menu Demo, tekan **Konfirmasi hadir**, lalu buka **Profil** untuk memeriksa hasilnya. Konfirmasi ini belum mencatat kehadiran di lokasi.
 
-Untuk menjalankan aplikasi dengan API lokal, instal Node.js dan npm, lalu jalankan dari folder proyek.
+Untuk menjalankan aplikasi dengan API lokal, gunakan Node.js 24 atau lebih baru dan npm, lalu jalankan dari folder proyek.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Buka alamat lokal yang ditampilkan Vite. Untuk menguji proyek dan membuat ulang demo mandiri, jalankan perintah berikut.
+Buka alamat lokal yang ditampilkan Vite. Pilih peran Super Admin di menu Demo, buka **Anggota**, lalu tambahkan nama fiktif. Hentikan server dengan Ctrl+C dan jalankan kembali `npm run dev`. Cari nama tadi untuk memeriksa bahwa SQLite menyimpan perubahan. Untuk menguji proyek dan membuat ulang demo mandiri, jalankan perintah berikut.
 
 ```bash
 npm run build
@@ -38,7 +38,8 @@ npm test
 
 - React dan JavaScript (JSX) untuk tampilan serta interaksi.
 - CSS Custom Properties untuk tema terang, tema gelap, dan tata letak responsif.
-- Vite dan Node.js untuk server pengembangan dan API simulasi.
+- Vite dan Node.js untuk server pengembangan dan API sementara.
+- SQLite melalui modul bawaan `node:sqlite` untuk penyimpanan lokal.
 
 ## Struktur proyek
 
@@ -46,16 +47,40 @@ npm test
 - `src/api.js` memilih penyimpanan browser atau API lokal.
 - `src/styles/tokens.css` mengatur warna dan tata letak.
 - `demo.js` menyediakan data fiktif dan aturan peran.
-- `vite.config.js` memasang API lokal.
+- `vite.config.js` memasang API lokal dari `local-api.js`.
 - `tests/` berisi pengujian aturan akses, pendaftaran, dan tampilan.
 
-## Tim
+## Tim dan pembagian tugas
 
-BIMAKARA, Institut Teknologi Tangerang Selatan. Pembagian kerja awal untuk Tugas 3 meliputi dua peran berikut.
+BIMAKARA, Institut Teknologi Tangerang Selatan
 
-- Eral Shabya Dewantara untuk navigasi, direktori anggota, dan integrasi API anggota.
-- Naufal Fatu Rahmadhan untuk kabar komunitas, komentar, dan tampilan status data.
+- **Eral Shabya Dewantara** mengerjakan frontend React, integrasi klien HTTP, database anggota dan wilayah, API sementara untuk pengujian lokal, serta dokumentasi dan deployment demo.
+- **Naufal Fatu Rahmadhan (Opung)** bertanggung jawab atas API produksi, autentikasi, otorisasi, penyimpanan gambar, database selain anggota dan wilayah, serta deployment backend. Pekerjaan produksi ini masih direncanakan.
+
+## Database lokal
+
+Saat server Vite pertama kali berjalan, aplikasi membuat `.demo/axcn.sqlite` dengan tabel `areas` dan `members`. Delapan anggota fiktif tersebar di empat wilayah. Jika ada `.demo/data.json` dari versi sebelumnya, aplikasi mengimpor isinya sekali dan membiarkan file asal tetap utuh. Tabel sementara `demo_state` menyimpan kabar, interaksi, agenda dan pendaftaran sebagai JSON. Folder `.demo/` diabaikan Git.
+
+## Panduan integrasi untuk Opung
+
+1. Siapkan login dan sesi. Tentukan hak akses di server dari akun pengguna. Header `x-demo-role` hanya untuk simulasi lokal.
+2. Sepakati pemetaan ID akun ke ID anggota dengan Eral. Hubungkan API ke tabel anggota dan wilayah. Batasi Korwil ke wilayahnya dan tampilkan hanya nama, wilayah dan mobil di direktori publik.
+3. Buat migrasi untuk akun, kabar, komentar, suka, acara, pendaftaran dan metadata gambar. Cegah pendaftaran ganda dengan pasangan ID anggota dan acara yang unik. Pisahkan pendaftaran dari absensi.
+4. Implementasikan endpoint berikut dengan format respons yang digunakan `src/api.js` dan `demo.js`. Validasi input dan kembalikan kesalahan sebagai `{"error":"pesan"}`.
+5. Tambahkan unggah gambar dengan batas ukuran, validasi tipe dan izin akses. Siapkan server uji, dokumentasi variabel lingkungan tanpa kunci rahasia, serta contoh respons untuk Eral.
+
+| Endpoint | Fungsi |
+| --- | --- |
+| GET /api/profile | Profil akun aktif |
+| GET /api/members | Direktori publik |
+| POST /api/members | Tambah anggota dengan `name`, `area`, `car` |
+| GET /api/posts dan POST /api/posts | Baca kabar atau terbitkan `title` dan `body` |
+| POST /api/likes dan POST /api/comments | Kirim `id` postingan beserta `like` atau `text` |
+| GET /api/events | Agenda beserta status pendaftaran akun |
+| POST /api/registrations | Kirim `id` acara dan `passengers` untuk touring |
+
+Uji bersama dengan dua akun berbeda. Pastikan perubahan terlihat lintas perangkat, Korwil ditolak saat menambah anggota di luar wilayah, dan pendaftaran ulang tidak membuat baris kedua.
 
 ## Batasan demo
 
-Menu Demo menyimulasikan peran pengguna. Data pada demo mandiri hanya tersimpan di browser masing-masing. Versi Vite menyimpan perubahan di `.demo/data.json` melalui API lokal seperti `GET /api/members` dan `POST /api/registrations`. Prototipe ini dibuat dengan bantuan AI dan belum menggunakan autentikasi produksi.
+GitHub Pages, Finder dan launcher Wi-Fi memakai penyimpanan browser masing-masing. SQLite hanya aktif lewat server lokal Vite. Menu Demo memungkinkan pengguna memilih peran sendiri. Gunakan data fiktif dan jalankan server di komputer sendiri. Autentikasi produksi dan unggah gambar belum tersedia. Prototipe ini dibuat dengan bantuan AI.
