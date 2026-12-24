@@ -13,7 +13,13 @@ export function writeSetting(key,value){
  if(!memoryOnly)try{localStorage.setItem(key,value)}catch{memoryOnly=true}
 }
 export async function request(role,path,data){
- if(online)return api(path,data)
+ if(online){
+  if(role==='guest'&&data===undefined){
+   if(path==='profile')return null
+   if(path==='members')return []
+  }
+  return api(path,data)
+ }
  const method=data?'POST':'GET'
  if(offline){
   let db

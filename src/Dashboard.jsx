@@ -1,4 +1,5 @@
 import React, {useState} from 'react'
+import {online} from './api.js'
 import Avatar from './Avatar.jsx'
 import Editor from './Editor.jsx'
 import PostCard from './PostCard.jsx'
@@ -14,6 +15,7 @@ function Overview({data,role,go}){
  const action=role==='admin' ? [pending==null?'Kelola akun':pending+' anggota tanpa akun','Anggota','accounts']
   :role==='korwil' ? [local+' anggota di wilayah saya','Anggota']
   :me ? [joined+' acara saya','Profil']
+  :online?['Lihat agenda','Acara']
   :[data.members.length+' anggota','Anggota']
  return <div className="overview">
   <div className="row">

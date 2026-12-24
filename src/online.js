@@ -8,8 +8,11 @@ export async function api(path,data){
  if(!Object.hasOwn(methods,path)||!methods[path].includes(method))throw Error('Rute tidak tersedia.')
  const form=data instanceof FormData
  const response=await fetch('/api/'+path,{
-  method,credentials:'same-origin',cache:'no-store',
-  headers:form||method==='GET'?{}:{'Content-Type':'application/json'},
+  method,mode:'same-origin',credentials:'same-origin',cache:'no-store',redirect:'error',
+  headers:method==='GET'?{}:{
+   'X-AXCN-Request':'portal',
+   ...(!form&&{'Content-Type':'application/json'})
+  },
   body:form?data:JSON.stringify(data)
  })
  const result=await response.json().catch(()=>null)
@@ -18,6 +21,17 @@ export async function api(path,data){
   throw Object.assign(Error(message),{status:response.status})
  }
  return result
+}
+export function registrationFields(fields){
+ const login=fields.get('login').trim().toLowerCase()
+ const email=fields.get('email').trim().toLowerCase()
+ const password=fields.get('password')
+ if(!login||login.length>80||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+  throw Error('Periksa ID dan alamat email.')
+ if(password!==fields.get('confirm'))throw Error('Pengulangan sandi tidak cocok.')
+ if(password.length<8||new TextEncoder().encode(password).length>72)
+  throw Error('Gunakan sandi minimal 8 karakter dan maksimal 72 byte. Emoji bisa memakai beberapa byte.')
+ return {login,email,password}
 }
 export async function account(){
  const profile=await api('profile')

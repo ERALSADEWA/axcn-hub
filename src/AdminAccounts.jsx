@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react'
-import {api,unlinkedMembers} from './online.js'
+import {api,unlinkedMembers,registrationFields} from './online.js'
 
 export default function AdminAccounts({expire}){
  const [rows,setRows]=useState(null)
@@ -24,13 +24,10 @@ export default function AdminAccounts({expire}){
   event.preventDefault()
   if(busy||!selected)return
   const fields=new FormData(event.currentTarget)
-  const login=fields.get('login').trim()
-  const email=fields.get('email').trim()
-  const password=fields.get('password')
-  if(!login||!email||password!==fields.get('confirm'))return fail('Periksa ID, email dan kecocokan sandi.')
   wait(true)
   fail('')
   try{
+   const {login,email,password}=registrationFields(fields)
    await api('register',{memberId:selected.id,login,email,password})
    notify('Akun '+login+' untuk '+selected.name+' berhasil dibuat.')
    select(null)
@@ -50,8 +47,8 @@ export default function AdminAccounts({expire}){
    <p><strong>{selected.name}</strong> · {selected.area} · {selected.car}<small>ID anggota {selected.id}</small></p>
    <p>Gunakan email dan sandi khusus pengujian. Akun baru mendapat peran anggota.</p>
    <label>ID login<input name="login" required maxLength={80} autoComplete="off"/></label>
-   <label>Email uji<input name="email" required type="email" autoComplete="off"/></label>
-   <label>Sandi uji, minimal 8 karakter<input name="password" type="password" required minLength={8} autoComplete="new-password"/></label>
+   <label>Email uji<input name="email" maxLength={254} required type="email" autoComplete="off"/></label>
+   <label>Sandi uji, minimal 8 karakter dan maksimal 72 byte<input name="password" type="password" required minLength={8} autoComplete="new-password"/></label>
    <label>Ulangi sandi<input name="confirm" type="password" required minLength={8} autoComplete="new-password"/></label>
    <button className="primary" disabled={busy}>{busy?'Menyimpan…':'Simpan akun'}</button>
    <button type="button" disabled={busy} onClick={()=>{select(null);fail('');reload(n=>n+1)}}>Batal</button>

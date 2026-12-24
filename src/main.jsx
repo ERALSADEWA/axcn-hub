@@ -16,7 +16,7 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
  const [data,setData]=useState(initialData),[error,fail]=useState(''),[busy,wait]=useState(false),[retry,reload]=useState(0)
  const go=(p,id='')=>{setPage(p);setFocus(id);window.scrollTo(0,0)}
  async function load(){
-  const [members,posts,events,profile]=await Promise.all(['members','posts','events','profile'].map(p=>online&&p==='profile'&&role==='guest'?null:request(role,p)))
+  const [members,posts,events,profile]=await Promise.all(['members','posts','events','profile'].map(p=>request(role,p)))
   return {members,posts,events,profile,accounts:!online&&role==='admin'?await request(role,'accounts'):null}
  }
  useEffect(()=>{let current=true;fail('');load().then(d=>current&&setData(d)).catch(e=>current&&(online&&e.status===401?expire():fail(e.message)));return()=>{current=false}},[role,retry])
@@ -34,7 +34,7 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
  const ctx={role:data?.profile?.korwil?'korwil':role,save,guest:role==='guest',me:data?.profile}
  return <div className={dark?'app dark':'app'}><div inert={busy?true:undefined}><Navbar {...{page,go,role,dark}} logout={exit} toggle={()=>{theme(!dark);writeSetting('theme',dark?'light':'dark')}}/>
  <main className="wrap" key={role+page} aria-busy={busy}>
- <div className="notice"><a href="#komunitas" style={{color:"inherit"}}>← Situs publik</a> · {online?'Uji online · Data bersama · Keluar sebelum meninggalkan perangkat':'Prototipe AXCN · Data simulasi · Gunakan nama fiktif'}</div>
+ <div className="notice"><a href="#komunitas">← Situs publik</a> · {online?'Uji online · Data bersama · Keluar sebelum meninggalkan perangkat':'Prototipe AXCN · Data simulasi · Gunakan nama fiktif'}</div>
  {error&&<div role="alert">{error} <button onClick={()=>{fail('');reload(retry+1)}}>Coba lagi</button></div>}
  {!data?!error&&<p role="status">Memuat data…</p>:page==='Beranda'?<Dashboard {...ctx} data={data} go={go}/>: page==='Media'&&!online&&ctx.me?<Media {...ctx}/>:page==='Anggota'?<Directory expire={expire} initialManage={focus==='accounts'} {...ctx} members={data.members} accounts={data.accounts}/>:page==='Acara'?<Events {...ctx} events={data.events} focus={focus}/>:<>
  <h1>Profil</h1><Profile {...ctx} events={data.events} go={go} logout={exit}/>{online&&ctx.me&&<PhotoUpload expire={expire}/>}</>}

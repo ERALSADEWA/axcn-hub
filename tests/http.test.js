@@ -35,6 +35,9 @@ test('Portal online memakai cookie, sesi server, dan tidak mengirim peran demo',
  for(const [url,options] of calls){
   assert.equal(options.credentials,'same-origin')
   assert.equal(options.cache,'no-store')
+  assert.equal(options.mode,'same-origin')
+  assert.equal(options.redirect,'error')
+  assert.equal(options.headers['X-AXCN-Request'],options.method==='POST'?'portal':undefined)
   assert.ok(!('x-demo-role' in options.headers))
   assert.ok(url.startsWith('/api/'))
  }
@@ -47,6 +50,8 @@ test('Foto uji dikirim sebagai multipart, format lain ditolak',async t=>{
  assert.equal(mock.mock.callCount(),1)
  const [url,options]=mock.mock.calls[0].arguments
  assert.equal(url,'/api/upload')
+ assert.equal(options.headers['X-AXCN-Request'],'portal')
+ assert.equal(options.headers['Content-Type'],undefined)
  assert.equal(options.body.get('image').name,'image.jpg')
 })
 test('Sesi kedaluwarsa tidak dialihkan ke data demo',async t=>{
@@ -68,4 +73,21 @@ test('Daftar khusus admin membedakan nama yang sama dan menolak ID tidak valid',
  assert.equal(url,'/api/register')
  assert.equal(JSON.parse(options.body).memberId,'b')
  assert.equal(options.method,'POST')
+})
+
+test('Form admin menormalkan ID dan email serta menghitung batas sandi dalam byte',async()=>{
+ const {registrationFields}=await import('../src/online.js')
+ const fields=new FormData()
+ fields.set('login',' AX-008 ')
+ fields.set('email',' Uji@Example.COM ')
+ const password='🌊'.repeat(18)
+ fields.set('password',password)
+ fields.set('confirm',password)
+ assert.deepEqual(registrationFields(fields),{login:'ax-008',email:'uji@example.com',password})
+ fields.set('password',password+'a')
+ assert.throws(()=>registrationFields(fields),/cocok/)
+ fields.set('confirm',password+'a')
+ assert.throws(()=>registrationFields(fields),/72 byte/)
+ fields.set('email','contoh')
+ assert.throws(()=>registrationFields(fields),/email/)
 })

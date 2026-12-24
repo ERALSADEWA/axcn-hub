@@ -11,6 +11,13 @@ function configure(server) {
 export default defineConfig(({mode})=>({
   server: {fs: {deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.demo/**', '**/AXCN-Lokal.html']}},
   plugins: [
+    mode === 'online' && {
+      name:'axcn-online-entry',
+      transformIndexHtml(html){
+        return html.replace(/<!-- finder -->[\s\S]*?<!-- \/finder -->/,'')
+          .replace('<a href="./AXCN-Offline.html">Buka demo mandiri</a>','')
+      }
+    },
     mode === "demo" && {
       name: "axcn-browser-demo",
       apply: "build",

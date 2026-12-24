@@ -13,6 +13,7 @@ export default function Directory({members,accounts,initialManage=false,...ctx})
   <button aria-pressed={manage} onClick={()=>setManage(true)}>Kelola akun</button>
  </div>
  const [q,query]=useState(''),[area,region]=useState(''),[car,vehicle]=useState('')
+ if(online&&ctx.guest)return <><h1>Anggota</h1><p className="panel">Masuk sebagai anggota untuk melihat direktori.</p></>
  if(manage&&admin)return <><h1>Anggota</h1>{tabs}{online?<AdminAccounts expire={ctx.expire}/>:<Accounts accounts={accounts} save={ctx.save}/> }</>
  const shown=members.filter(m=>m.name.toLowerCase().includes(q.toLowerCase().trim())&&(!area||m.area===area)&&(!car||car===m.car))
  return <><h1>Anggota</h1>{tabs}<Editor member {...ctx}/><div className="filters"><input type="search" aria-label="Cari nama" placeholder="Cari nama anggota" value={q} onChange={e=>query(e.target.value)}/>

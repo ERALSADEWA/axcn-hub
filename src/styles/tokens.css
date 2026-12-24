@@ -1,4 +1,7 @@
 *{box-sizing:border-box}
+body{margin:0}
+.boot{font:16px system-ui;padding:24px}
+.notice a{color:inherit}
 .app{--bg:#f2f3f5;--card:#fff;--ink:#191b20;--soft:#59606c;--line:#dee1e6;--red:#b91c2e;--on:#fff;--radius:15px;--space:24px;background:var(--bg);color:var(--ink);min-height:100vh;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:60px;overflow-wrap:anywhere}
 .dark{--bg:#101114;--card:#1b1d22;--ink:#eceef2;--soft:#bdc3cd;--line:#3e414a;--red:#ff7781;--on:#15151a;color-scheme:dark}
 .wrap{width:min(1120px,92%);margin:auto}

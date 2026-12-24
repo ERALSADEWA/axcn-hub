@@ -133,3 +133,11 @@ Unggahan dari Profil terpisah dari foto beranda. API menerima gambar JPEG, PNG d
 Di Finder atau demo lokal, masuk sebagai anggota, buka **Media**, pilih album dan ajukan foto contoh. Keluar lalu masuk sebagai Superadmin AX-002 di tab yang sama. Superadmin dapat membuat album, menyetujui foto, menolak dengan alasan, serta memilih atau melepas satu foto utama. Buka **Situs publik** untuk melihat galeri hasil persetujuan.
 
 Simulasi hanya bertahan hingga halaman dimuat ulang. Foto dan keputusan tidak dikirim ke server. Menu ini belum aktif di versi online. Unggahan profil online tetap terpisah. Integrasi galeri memerlukan API album dan moderasi dengan pemeriksaan peran di server.
+
+### Keamanan portal online · Sprint 4
+
+- Konfigurasi Vercel membatasi skrip dan CSS ke origin portal, melarang halaman dimuat dalam frame dan mempertahankan `no-store` untuk API. Pratinjau foto memakai URL blob dan Cloudinary. Pemutar YouTube belum diaktifkan.
+- Pengunjung portal online tidak memuat direktori. Endpoint `GET /api/members` di backend saat ini masih publik. Gunakan data fiktif sampai server mewajibkan autentikasi.
+- POST dari portal mengirim `X-AXCN-Request: portal`, termasuk unggahan multipart. Nilai ini bersifat publik. Backend perlu mewajibkannya pada permintaan berbasis cookie yang mengubah data, memeriksa Origin dan membatasi CORS sebelum perlindungan CSRF dapat dianggap aktif.
+- Form Superadmin menormalkan ID dan email serta membatasi sandi baru hingga 72 byte UTF-8. Server perlu menerapkan validasi yang sama dan menjamin keunikan ID dan email setelah normalisasi.
+- Integrasi yang masih menunggu backend mencakup daftar anggota tanpa akun khusus admin, perubahan sandi dan pencabutan sesi. Rute perubahan peran tidak diteruskan oleh frontend. Sebelum memakai data nyata, nonaktifkan akun demo produksi dan cabut sesi lama.
