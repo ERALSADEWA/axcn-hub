@@ -82,7 +82,7 @@ npm test
 BIMAKARA, Institut Teknologi Tangerang Selatan
 
 - **Eral Shabya Dewantara** mengerjakan frontend React, integrasi klien HTTP, database anggota dan wilayah, API sementara untuk pengujian lokal, serta dokumentasi dan deployment demo.
-- **Naufal Fatu Rahmadhan (Opung)** bertanggung jawab atas API produksi, autentikasi, otorisasi, penyimpanan gambar, database selain anggota dan wilayah, serta deployment backend. Kode API produksi ada di folder [`server/`](server/): Express + Cloudflare D1 (database) + Cloudinary (foto), lengkap dengan migrasi tabel dan pengujian logika. Deployment publik masih berjalan (Vercel).
+- **Naufal Fatu Rahmadhan (Opung)** bertanggung jawab atas API produksi, autentikasi, otorisasi, penyimpanan gambar, database selain anggota dan wilayah, serta deployment backend. Kode API produksi ada di folder [`server/`](server/): Express + Cloudflare D1 (database) + Cloudinary (foto), lengkap dengan migrasi tabel dan pengujian logika. Sudah live di Vercel: https://axcn-hub-api.vercel.app.
 
 ## Database lokal
 
