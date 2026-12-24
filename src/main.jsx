@@ -1,37 +1,42 @@
 import React,{useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {request,readSetting,writeSetting} from './api.js'
+import {OnlinePortal,PhotoUpload} from './OnlinePortal.jsx'
+import {online,request,readSetting,writeSetting} from './api.js'
 import './styles/tokens.css'
 import {Login,Profile} from './Access.jsx'
 import Navbar from './Navbar.jsx'
 import Dashboard from './Dashboard.jsx'
 import Directory from './Directory.jsx'
 import Events from './Events.jsx'
-export function App({logout,initialRole='member',initialPage='Beranda',initialData=null,initialDark}){
+export function App({logout,expire,initialRole='member',initialPage='Beranda',initialData=null,initialDark}){
  const role=initialRole
  const [page,setPage]=useState(initialPage),[focus,setFocus]=useState('')
  const [dark,theme]=useState(()=>initialDark??(readSetting('theme')==='dark'))
  const [data,setData]=useState(initialData),[error,fail]=useState(''),[busy,wait]=useState(false),[retry,reload]=useState(0)
  const go=(p,id='')=>{setPage(p);setFocus(id);window.scrollTo(0,0)}
  async function load(){
-  const [members,posts,events,profile]=await Promise.all(['members','posts','events','profile'].map(p=>request(role,p)))
-  return {members,posts,events,profile,accounts:role==='admin'?await request(role,'accounts'):null}
+  const [members,posts,events,profile]=await Promise.all(['members','posts','events','profile'].map(p=>online&&p==='profile'&&role==='guest'?null:request(role,p)))
+  return {members,posts,events,profile,accounts:!online&&role==='admin'?await request(role,'accounts'):null}
  }
- useEffect(()=>{let current=true;fail('');load().then(d=>current&&setData(d)).catch(e=>current&&fail(e.message));return()=>{current=false}},[role,retry])
+ useEffect(()=>{let current=true;fail('');load().then(d=>current&&setData(d)).catch(e=>current&&(online&&e.status===401?expire():fail(e.message)));return()=>{current=false}},[role,retry])
  async function save(path,body){
   if(role==='guest'){fail('Masuk sebagai anggota untuk berinteraksi.');return false}
   if(busy)return false
   wait(true);fail('')
   try{await request(role,path,body);setData(await load());return true}
-  catch(e){fail(e.message);return false}finally{wait(false)}
+  catch(e){if(online&&e.status===401)expire();else fail(e.message);return false}finally{wait(false)}
+ }
+ async function exit(){
+  wait(true)
+  try{await logout()}catch{fail('Gagal keluar. Periksa koneksi dan coba keluar kembali.')}finally{wait(false)}
  }
  const ctx={role:data?.profile?.korwil?'korwil':role,save,guest:role==='guest',me:data?.profile}
- return <div className={dark?'app dark':'app'}><div inert={busy?true:undefined}><Navbar {...{page,go,role,dark}} logout={logout} toggle={()=>{theme(!dark);writeSetting('theme',dark?'light':'dark')}}/>
+ return <div className={dark?'app dark':'app'}><div inert={busy?true:undefined}><Navbar {...{page,go,role,dark}} logout={exit} toggle={()=>{theme(!dark);writeSetting('theme',dark?'light':'dark')}}/>
  <main className="wrap" key={role+page} aria-busy={busy}>
- <div className="notice"><a href="#komunitas" style={{color:"inherit"}}>← Situs publik</a> · Prototipe AXCN · Data simulasi · Gunakan nama fiktif</div>
+ <div className="notice"><a href="#komunitas" style={{color:"inherit"}}>← Situs publik</a> · {online?'Uji online · Data bersama · Keluar sebelum meninggalkan perangkat':'Prototipe AXCN · Data simulasi · Gunakan nama fiktif'}</div>
  {error&&<div role="alert">{error} <button onClick={()=>{fail('');reload(retry+1)}}>Coba lagi</button></div>}
  {!data?!error&&<p role="status">Memuat data…</p>:page==='Beranda'?<Dashboard {...ctx} data={data} go={go}/>: page==='Anggota'?<Directory initialManage={focus==='accounts'} {...ctx} members={data.members} accounts={data.accounts}/>:page==='Acara'?<Events {...ctx} events={data.events} focus={focus}/>:<>
- <h1>Profil</h1><Profile {...ctx} events={data.events} go={go} logout={logout}/></>}
+ <h1>Profil</h1><Profile {...ctx} events={data.events} go={go} logout={exit}/>{online&&ctx.me&&<PhotoUpload expire={expire}/>}</>}
  </main></div>{busy&&<div role="status" className="saving">Menyimpan…</div>}</div>
 }
 
@@ -54,7 +59,7 @@ function Site(){
   else window.scrollTo(0,0)
  },[route,session])
  return route==='#portal'||route==='#acara'
-  ? session===null ? <Login enter={enter}/> : <App logout={()=>enter(null)} initialRole={session} key={route} initialPage={route==='#acara'?'Acara':'Beranda'}/>
+  ? online ? <OnlinePortal key={route} App={App} initialPage={route==='#acara'?'Acara':'Beranda'}/> : session===null ? <Login enter={enter}/> : <App logout={()=>enter(null)} initialRole={session} key={route} initialPage={route==='#acara'?'Acara':'Beranda'}/>
   : <PublicHome/>
 }
 if(typeof document!=='undefined')createRoot(document.getElementById('root')).render(<Site/>)

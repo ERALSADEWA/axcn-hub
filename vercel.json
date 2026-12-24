@@ -1,6 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "npm run build -- --mode demo",
-  "outputDirectory": "dist"
+  "buildCommand": "npm run build -- --mode online",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/:path(members|events|posts|likes|comments|registrations|profile|login|logout|upload)",
+      "destination": "https://axcn-hub-api.vercel.app/api/:path"
+    }
+  ],
+  "headers": [
+    {"source":"/api/(.*)","headers":[{"key":"Cache-Control","value":"private, no-store"}]}
+  ]
 }

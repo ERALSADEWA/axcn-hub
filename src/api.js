@@ -1,4 +1,6 @@
 import {handle,seed} from '../demo.js'
+import {api} from './online.js'
+export const online=import.meta.env?.MODE==='online'
 export const offline=globalThis.location?.protocol==='file:' || globalThis.AXCN_OFFLINE===true
 const temporary=new Map()
 let memoryOnly=false
@@ -11,6 +13,7 @@ export function writeSetting(key,value){
  if(!memoryOnly)try{localStorage.setItem(key,value)}catch{memoryOnly=true}
 }
 export async function request(role,path,data){
+ if(online)return api(path,data)
  const method=data?'POST':'GET'
  if(offline){
   let db

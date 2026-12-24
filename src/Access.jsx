@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import {request} from './api.js'
+import {online,request} from './api.js'
 import banten from './assets/banten.jpg'
 import Avatar from './Avatar.jsx'
 import {roles} from './Navbar.jsx'
@@ -69,9 +69,9 @@ export function Profile({me,role,events,go,logout}){
  return <div className="member-profile">
   <article>
    <div className="row"><Avatar name={me.name}/><div><h2>{me.name}</h2><small>{roles[role]||'Anggota'} · {me.area}</small></div></div>
-   <dl>{[['ID demo',me.login],['Email demo',me.email],['Mobil',me.car]].map(([label,value])=>
+   <dl>{[[online?'ID':'ID demo',me.login],[online?'Email':'Email demo',me.email],['Mobil',me.car]].map(([label,value])=>
     <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-   <button className="link" onClick={logout}>Keluar dari demo</button>
+   <button className="link" onClick={logout}>{online?'Keluar dari akun':'Keluar dari demo'}</button>
   </article>
   <article><h2>Acara saya</h2>
    {joined.length?joined.map(e=><p key={e.id}><b>{e.name}</b><small>{e.place} · {e.time} WIB</small></p>):<p>Belum ada acara yang kamu ikuti.</p>}

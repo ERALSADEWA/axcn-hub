@@ -20,3 +20,36 @@ test('Pesan penolakan dari API diteruskan ke tampilan', async t => {
   t.mock.method(globalThis,'fetch',async()=>Response.json({error:'Akses ditolak'},{status:403}))
   await assert.rejects(request('guest','registrations',{id:'kopdar'}),/Akses ditolak/)
 })
+
+import {api,account,uploadPhoto} from '../src/online.js'
+test('Portal online memakai cookie, sesi server, dan tidak mengirim peran demo',async t=>{
+ const calls=[]
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+  calls.push([url,options])
+  return Response.json(url==='/api/profile'?{role:'korwil',area:'Serci'}:{ok:true})
+ })
+ await api('login',{identifier:'uji',password:'test'})
+ assert.equal((await account()).area,'Serci')
+ for(const name of ['members','posts','events'])await api(name)
+ for(const name of ['registrations','comments','likes','members','posts','logout'])await api(name,{})
+ for(const [url,options] of calls){
+  assert.equal(options.credentials,'same-origin')
+  assert.equal(options.cache,'no-store')
+  assert.ok(!('x-demo-role' in options.headers))
+  assert.ok(url.startsWith('/api/'))
+ }
+ for(const path of ['promote','accounts','register','demo-login'])await assert.rejects(api(path,{}))
+})
+test('Foto uji dikirim sebagai multipart, format lain ditolak',async t=>{
+ const mock=t.mock.method(globalThis,'fetch',async()=>Response.json({url:'https://res.cloudinary.com/example/photo.jpg'}))
+ await assert.rejects(uploadPhoto(new File(['x'],'test.txt',{type:'text/plain'})))
+ await uploadPhoto(new File(['x'],'image.jpg',{type:'image/jpeg'}))
+ assert.equal(mock.mock.callCount(),1)
+ const [url,options]=mock.mock.calls[0].arguments
+ assert.equal(url,'/api/upload')
+ assert.equal(options.body.get('image').name,'image.jpg')
+})
+test('Sesi kedaluwarsa tidak dialihkan ke data demo',async t=>{
+ t.mock.method(globalThis,'fetch',async()=>Response.json({error:'Masuk kembali'},{status:401}))
+ await assert.rejects(account(),{status:401})
+})

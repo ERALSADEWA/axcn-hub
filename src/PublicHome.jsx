@@ -1,5 +1,6 @@
-import React, {useState, useRef} from 'react'
+import React, {useState, useRef, useEffect} from 'react'
 import {areas, seed} from '../demo.js'
+import {online,request} from './api.js'
 import banten from './assets/banten.jpg'
 import gold from './assets/gold.jpg'
 import national from './assets/nusantara.jpg'
@@ -48,6 +49,19 @@ function Gallery({items}) {
 }
 
 export default function PublicHome({album=globalThis.AXCN_ALBUM||{}}) {
+  const [events,setEvents]=useState(()=>online?null:seed().events)
+  const [failed,setFailed]=useState(false)
+  const [retry,setRetry]=useState(0)
+  useEffect(()=>{
+    if(!online)return
+    let active=true
+    setFailed(false)
+    request('guest','events').then(list=>{
+      if(!Array.isArray(list))throw Error('Agenda tidak tersedia')
+      if(active)setEvents(list)
+    }).catch(()=>{if(active)setFailed(true)})
+    return ()=>{active=false}
+  },[retry])
   const photos = archive.filter(([id])=>album[id]).map(([id,title,category])=>[title,album[id],category])
   const items = [...photos,...identity.map(item=>[...item,'Identitas'])]
   const [year,setYear] = useState(0)
@@ -83,7 +97,8 @@ export default function PublicHome({album=globalThis.AXCN_ALBUM||{}}) {
     <section className="ax-width ax-section" id="agenda">
       <small>03 / Agenda simulasi</small><h2>Bertemu di Banten</h2>
       <p>Kopdar regional wajib untuk anggota. Kopsan bersifat opsional. Jadwal di bawah ini hanya untuk mencoba portal.</p>
-      {seed().events.map(event=><a className="ax-event" key={event.id} href="#acara">
+      {failed?<p>Agenda belum tersedia. <button onClick={()=>setRetry(n=>n+1)}>Coba lagi</button></p>
+       :!events?<p>Memuat agenda…</p>:events.length===0?<p>Belum ada agenda.</p>:events.map(event=><a className="ax-event" key={event.id} href="#acara">
         <time dateTime={event.date}>{dateFormat.format(new Date(event.date+'T12:00:00'))}</time>
         <strong>{event.name}</strong><span>{event.place} · {event.time} WIB</span><b>↗</b>
       </a>)}
