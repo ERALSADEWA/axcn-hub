@@ -1,3 +1,4 @@
+import {preparePhoto} from './photo.js'
 import React,{useEffect,useState} from 'react'
 import {account,api,uploadPhoto} from './online.js'
 import banten from './assets/banten.jpg'
@@ -50,23 +51,28 @@ export function OnlinePortal({App,initialPage}){
 export function PhotoUpload({expire}){
  const [busy,setBusy]=useState(false)
  const [url,setUrl]=useState('')
+ const [summary,describe]=useState('')
  const [error,setError]=useState('')
  async function upload(event){
   event.preventDefault()
   const form=event.currentTarget
-  setBusy(true);setError('');setUrl('')
+  setBusy(true);setError('');setUrl('');describe('Mengolah foto…')
   try{
-   setUrl(await uploadPhoto(form.elements.image.files[0]))
+   const original=form.elements.image.files[0]
+   const photo=await preparePhoto(original)
+   describe('Mengunggah foto…')
+   setUrl(await uploadPhoto(photo))
+   describe(Math.ceil(original.size/1024)+' KB → '+Math.ceil(photo.size/1024)+' KB · '+photo.type.split('/')[1].toUpperCase())
    form.reset()
   }catch(e){if(e.status===401)expire();else setError(e.message)}
   finally{setBusy(false)}
  }
  return <article><h2>Unggah foto uji</h2>
   <p>Gambar tersimpan di Cloudinary dan dapat dibuka melalui tautan. Gunakan gambar contoh tanpa data pribadi.</p>
-  <form onSubmit={upload}><label>JPEG, PNG atau WebP hingga 4 MB
-   <input required type="file" name="image" accept="image/jpeg,image/png,image/webp"/></label>
-   <button className="primary" disabled={busy}>{busy?'Mengunggah…':'Unggah foto'}</button></form>
+  <form onSubmit={upload}><label>JPEG, PNG atau WebP hingga 16 MB. Hasil kompresi maksimal 4 MB.
+   <input disabled={busy} required type="file" name="image" accept="image/jpeg,image/png,image/webp"/></label>
+   <button className="primary" disabled={busy}>{busy?summary:'Unggah foto'}</button></form>
   {error&&<p role="alert">{error}</p>}
-  {url&&<p role="status">Foto tersimpan. <a href={url} target="_blank" rel="noreferrer">Buka foto</a></p>}
+  {url&&<p role="status">Foto tersimpan. {summary} · <a href={url} target="_blank" rel="noreferrer">Buka foto</a></p>}
  </article>
 }

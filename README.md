@@ -119,3 +119,17 @@ GitHub Pages, Finder dan launcher Wi-Fi memakai penyimpanan browser masing-masin
 Konfigurasi Vercel menjalankan `npm run build -- --mode demo` dan menyajikan `dist/`. Portal memakai data fiktif per browser sehingga bisa diuji sebelum API tersedia. Perubahan tidak tersinkron antarperangkat. Gunakan `npm run dev` untuk pengujian SQLite lokal.
 
 Saat API siap, uji di cabang integrasi dengan mengganti perintah build di `vercel.json` menjadi `npm run build`. Hubungkan sesi pengguna, hapus pemilihan peran demo dan header simulasi dari alur online, lalu uji pembatasan akses sebelum rilis.
+
+## Foto anniversary
+
+Beranda menampilkan perayaan keempat lebih dulu, diikuti tiga perayaan sebelumnya. Pengunjung dapat memilih foto, menggeser layar atau memperbesar gambar. Jika foto tidak disertakan, beranda menggunakan emblem Banten.
+
+Hanya salinan rilis Vercel yang memuat empat foto pilihan di `src/anniversary/`. File ini tidak disimpan di Git. Foto yang ditayangkan di website dapat diakses publik. GitHub Pages tetap menggunakan emblem.
+
+Unggahan dari Profil terpisah dari foto beranda. API menerima gambar JPEG, PNG dan WebP hingga 4 MB. Cloudinary menyimpan gambar dan tabel D1 `images` menyimpan ID gambar, ID akun pemilik dan URL. Unggah video dan publikasi otomatis ke galeri belum tersedia.
+
+### Simulasi moderasi media
+
+Di Finder atau demo lokal, masuk sebagai anggota, buka **Media**, pilih album dan ajukan foto contoh. Keluar lalu masuk sebagai Superadmin AX-002 di tab yang sama. Superadmin dapat membuat album, menyetujui foto, menolak dengan alasan, serta memilih atau melepas satu foto utama. Buka **Situs publik** untuk melihat galeri hasil persetujuan.
+
+Simulasi hanya bertahan hingga halaman dimuat ulang. Foto dan keputusan tidak dikirim ke server. Menu ini belum aktif di versi online. Unggahan profil online tetap terpisah. Integrasi galeri memerlukan API album dan moderasi dengan pemeriksaan peran di server.

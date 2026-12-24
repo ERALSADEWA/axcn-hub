@@ -43,7 +43,7 @@ test('Registrasi unik, terpisah antar akun dan tanpa absensi otomatis',()=>{
  for(const passengers of ['',-1,7,1.5])assert.throws(()=>post('member','registrations',{id:'tour',passengers}))
  post('member','registrations',{id:'tour',passengers:'0'})
 })
-test('Render 32 kombinasi halaman, tema dan peran',async()=>{
+test('Render 38 kombinasi halaman, tema dan peran',async()=>{
  await build({logLevel:'error',build:{ssr:'src/main.jsx',outDir:'dist/ssr'}})
  const {App,PublicHome}=await import('../dist/ssr/main.js')
  const home=renderToStaticMarkup(React.createElement(PublicHome))
@@ -53,9 +53,13 @@ test('Render 32 kombinasi halaman, tema dan peran',async()=>{
  assert.doesNotMatch(home,/private-photo/)
  const local=renderToStaticMarkup(React.createElement(PublicHome,{album:{28:"private-photo"}}))
  assert.match(local,/src="private-photo"/)
+ const featured=renderToStaticMarkup(React.createElement(PublicHome,{album:{31:'first.jpg',311:'second.jpg',32:'third.jpg',321:'fourth.jpg'}}))
+ assert.ok(featured.indexOf('class="ax-celebration"')<featured.indexOf('id="sejarah"'))
+ assert.match(featured,/class="ax-feature"[^>]*><img src="fourth.jpg"/)
+ assert.equal((featured.match(/aria-label="Anniversary ke-/g)||[]).length,4)
  for(const initialRole of ['member','admin','korwil','guest']){
  const initialData=Object.fromEntries(['members','events','posts','profile'].map(k=>[k,handle(seed(),initialRole,"GET",k)]))
- for(const initialDark of [true,false])for(const initialPage of ['Beranda','Acara','Profil','Anggota']){
+ for(const initialDark of [true,false])for(const initialPage of ['Beranda','Acara','Profil','Anggota',...(initialRole==='guest'?[]:['Media'])]){
  if(initialRole==="admin")initialData.accounts=handle(seed(),"admin","GET","accounts")
  const html=renderToStaticMarkup(React.createElement(App,{initialRole,initialData,initialPage,initialDark}))
  assert.ok(html.includes('aria-current="page"'))
@@ -65,6 +69,8 @@ test('Render 32 kombinasi halaman, tema dan peran',async()=>{
   assert.ok(html.includes({admin:"3 anggota tanpa akun",korwil:"2 anggota di wilayah saya",member:"0 acara saya",guest:"8 anggota"}[initialRole]))
  }
  if(initialPage==='Beranda')assert.equal(html.includes('Tulis kabar'),['admin','korwil'].includes(initialRole))
+ assert.equal(html.includes('>Media</button>'),initialRole!=='guest')
+ if(initialPage==='Media')assert.equal(html.includes('Buat album'),initialRole==='admin')
  if(initialPage==='Anggota')assert.equal(html.includes('Tambah anggota'),['admin','korwil'].includes(initialRole))
  if(initialPage==='Acara')assert.equal(html.includes('Jumlah penumpang'),initialRole!=='guest')
  }

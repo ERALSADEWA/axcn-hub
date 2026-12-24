@@ -36,3 +36,6 @@ Kirim-AXCN.command
 
 # Album anggota lokal
 /AXCN-Lokal.html
+
+# Foto beranda hanya disertakan saat rilis Vercel
+/src/anniversary/
