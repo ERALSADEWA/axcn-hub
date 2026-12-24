@@ -92,20 +92,21 @@ serupa) — itu yang dipakai frontend untuk memanggil API.
 
 ## Penting untuk integrasi frontend (buat Eral)
 
-Frontend (GitHub Pages) dan backend ini (Vercel) ada di domain berbeda,
-jadi dua hal ini **wajib** ada di kode frontend supaya cookie sesi login
-ikut terkirim:
+Frontend-nya sendiri sudah memakai pendekatan **Vercel rewrite**: domain
+frontend mem-proxy `/api/*` ke backend ini lewat server-side (lihat
+`vercel.json` di root repo), jadi browser menganggapnya same-origin dan
+`credentials: 'same-origin'` di `src/online.js` sudah tepat — tidak perlu
+`credentials: 'include'` atau URL absolut.
 
-1. Setiap `fetch` ke API ini harus menyertakan `credentials: 'include'`,
-   misalnya:
-   ```js
-   fetch('https://axcn-hub-api.vercel.app/api/profile', { credentials: 'include' })
-   ```
-   Tanpa ini, browser tidak mengirim cookie `axcn_token` sama sekali dan
-   semua permintaan akan dianggap belum login.
-2. URL API harus alamat penuh (`https://axcn-hub-api.vercel.app/api/...`),
-   bukan path relatif `/api/...` seperti sekarang di `src/api.js` (itu
-   cuma jalan karena diasumsikan API-nya satu origin dengan frontend).
+Dua hal yang **wajib** diperhatikan di luar itu:
+
+1. Setiap permintaan yang mengubah data (semua method selain GET) harus
+   menyertakan header `X-AXCN-Request: portal` — ini sudah dikirim
+   `src/online.js`, cuma dicatat di sini karena backend sekarang menolak
+   (403) permintaan tanpa header ini sebagai proteksi CSRF.
+2. `CORS_ORIGIN` di env var backend memuat daftar origin yang diizinkan
+   (dipisah koma). Kalau ada domain frontend baru, env var ini perlu
+   diupdate juga, kalau tidak permintaan dari domain itu akan ditolak.
 
 ## Kebijakan akun (disengaja, bukan keterbatasan)
 
@@ -133,7 +134,9 @@ Sama seperti tabel di README utama, kini dengan autentikasi sungguhan
 | POST /api/logout | Keluar | — |
 | GET /api/profile | Profil akun aktif | perlu login |
 | POST /api/promote | Admin menaikkan peran anggota ke korwil/admin | admin |
-| GET /api/members | Direktori publik | publik |
+| POST /api/change-password | Ganti sandi akun sendiri; mencabut sesi lain | perlu login |
+| GET /api/members | Direktori (nama, wilayah, mobil) | perlu login |
+| GET /api/unlinked-members | Anggota yang belum punya akun, buat form bikin akun | admin |
 | POST /api/members | Tambah anggota | admin, korwil (wilayah sendiri) |
 | GET /api/posts | Daftar kabar + status suka/komentar | publik (status suka beda jika login) |
 | POST /api/posts | Terbitkan kabar | admin, korwil |
@@ -142,6 +145,23 @@ Sama seperti tabel di README utama, kini dengan autentikasi sungguhan
 | GET /api/events | Agenda + status pendaftaran | publik (status beda jika login) |
 | POST /api/registrations | Daftar Kopdar/Kopsan/Touring | perlu login |
 | POST /api/upload | Unggah foto (field `image`, JPEG/PNG/WebP, maks 4 MB) | perlu login |
+
+## Rate limiter dan Upstash Redis (opsional)
+
+Secara default, pembatas laju (login & umum) disimpan di memori proses —
+cukup untuk tugas kuliah, tapi di Vercel (serverless) batasnya per
+instance yang sedang hangat, bukan global lintas semua instance. Untuk
+pembatas yang benar-benar global, isi dua env var ini (akun
+[Upstash](https://upstash.com), Redis REST API, tingkat gratis):
+
+```
+UPSTASH_REDIS_REST_URL=...
+UPSTASH_REDIS_REST_TOKEN=...
+```
+
+Begitu keduanya ada, `src/rateLimiter.js` otomatis beralih memakainya —
+tidak ada kode lain yang perlu diubah. Tanpa keduanya, perilaku lama
+(memori proses) tetap berjalan seperti biasa.
 
 ## Akun demo setelah seed
 

@@ -150,3 +150,47 @@ bersama untuk keperluan kuliah ini. Sebagai gantinya, dilakukan:
 - **Audit logging terstruktur** — Vercel sudah menyediakan log fungsi
   dasar lewat dashboard-nya; logging khusus (mis. ke layanan pihak
   ketiga) dianggap berlebihan untuk cakupan tugas ini.
+
+## 6. Sprint 4 — tindak lanjut audit Eral (Gemini) · 24 Desember 2026
+
+Eral mengaudit proyek ini terpisah (pakai Gemini) dan meminta 9 perbaikan
+lanjutan. Semua sudah dikerjakan:
+
+1. **Kredensial dummy production** — sandi kelima akun demo di-rotasi ke
+   nilai acak langsung di D1 produksi (bukan lewat berkas seed yang
+   ter-commit), dan sandi contoh dihapus dari `README.md` (sebelumnya
+   tertulis plaintext di berkas publik — siapa pun yang buka repo bisa
+   masuk sebagai Superadmin). Sandi baru dibagikan lewat kanal pribadi.
+2. **CSRF** — `src/csrf.js` mewajibkan header `X-AXCN-Request: portal`
+   di semua permintaan selain GET. Header kustom dipilih karena form
+   HTML lintas situs (vektor CSRF klasik) tidak bisa menambahkan header
+   kustom, sementara cookie sesi kita `sameSite:'none'` (wajib untuk
+   lintas domain) tidak memberi proteksi CSRF bawaan browser.
+3. **Pencabutan sesi + peran terbaru** — JWT sekarang cuma berisi
+   `accountId` + `token_version`; peran/wilayah/dll selalu diambil ulang
+   dari D1 di setiap permintaan (`src/auth.js`). Mengubah sandi menaikkan
+   `token_version` dan langsung mencabut semua sesi lama akun itu.
+4. **Rate limiter terdistribusi** — `src/rateLimiter.js` otomatis beralih
+   ke Upstash Redis (REST API) kalau env var-nya diisi, fallback ke
+   memori proses kalau belum. Lihat README bagian "Rate limiter dan
+   Upstash Redis".
+5. **Validasi isi file + batas per akun** — unggahan foto diperiksa byte
+   pembukanya (magic number), bukan cuma mimetype yang diklaim klien;
+   maksimal 20 unggahan/akun/hari.
+6. **Normalisasi + validasi sandi** — login/email dinormalisasi
+   (trim+lowercase) sebelum disimpan/dicek keunikan. Sandi divalidasi
+   8–72 byte UTF-8 (sebelumnya cuma batas bawah) karena bcrypt diam-diam
+   memotong sandi di atas 72 byte.
+7. **Endpoint baru** — `POST /api/change-password` dan
+   `GET /api/unlinked-members` (admin-only, dipakai form bikin akun).
+8. **GET /api/members wajib login** — sebelumnya publik; sekarang
+   mencocokkan keputusan privasi direktori yang sudah diterapkan di
+   frontend.
+9. **JWT_SECRET & timeout D1** — server gagal start kalau `JWT_SECRET`
+   belum diset/kurang dari 32 karakter; panggilan ke D1 punya timeout 8
+   detik sendiri (sebelumnya mengandalkan timeout platform Vercel).
+
+Semua perubahan diverifikasi di production (`axcn-hub-api.vercel.app`)
+sebelum dilaporkan selesai: proteksi CSRF, sesi lama tercabut setelah
+ganti sandi, direktori anggota menolak akses tanpa login, dan sandi lama
+(sebelum rotasi) ditolak.
