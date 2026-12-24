@@ -12,7 +12,7 @@ README utama repo ini.
 - **Express 5** — server API.
 - **Cloudflare D1** — database (SQLite terkelola), diakses lewat REST API
   Cloudflare (bukan binding Workers), supaya tetap bisa dipanggil dari
-  Express biasa yang di-deploy di Render.
+  Express biasa yang di-deploy sebagai serverless function di Vercel.
 - **Cloudinary** — penyimpanan foto. Dipilih karena gratis sampai 25 GB
   tanpa perlu mendaftarkan kartu kredit (beda dengan Cloudflare R2 yang
   mewajibkan kartu walau masih di batas gratis).
@@ -57,16 +57,38 @@ Server jalan di `http://localhost:3000`. Jalankan pengujian dengan
 sandi, token) dan tidak menghubungi D1/Cloudinary, jadi tidak butuh
 kredensial.
 
-## Deploy ke Render
+## Deploy ke Vercel
 
-1. Render → **New → Web Service** → hubungkan repo GitHub ini.
-2. **Root Directory**: `server`.
-3. **Build Command**: `npm ci`. **Start Command**: `npm start`.
-4. Isi semua Environment Variables yang ada di `.env.example`
-   (termasuk `CORS_ORIGIN` diisi URL demo frontend, bukan localhost).
-5. Setelah deploy, update `vercel.json` / konfigurasi frontend supaya
-   memanggil URL Render ini, bukan `/api` relatif (lihat bagian "Mode
-   uji Vercel" di README utama repo).
+Backend ini dibuat jadi satu Vercel Project terpisah dari frontend
+(frontend tetap pakai `vercel.json` di root repo). `server/vercel.json`
+dan `server/api/index.js` membungkus Express app jadi serverless
+function, supaya Vercel (gratis, tanpa kartu kredit) bisa menjalankannya.
+
+Repo ini dipakai bersama dan servernya terhubung ke akun Eral sebagai
+pemilik, jadi integrasi Git Vercel kadang tidak melihat repo ini dari
+akun kolaborator. Cara paling pasti: deploy lewat CLI dari folder
+`server/`.
+
+```bash
+cd server
+npx vercel login      # buka tautan verifikasi di browser sendiri
+npx vercel link       # pilih "create new project", scope akun sendiri
+npx vercel env add JWT_SECRET
+npx vercel env add CF_ACCOUNT_ID
+npx vercel env add CF_API_TOKEN
+npx vercel env add CF_D1_DATABASE_ID
+npx vercel env add CLOUDINARY_CLOUD_NAME
+npx vercel env add CLOUDINARY_API_KEY
+npx vercel env add CLOUDINARY_API_SECRET
+npx vercel env add CORS_ORIGIN   # isi URL frontend produksi
+npx vercel --prod
+```
+
+Setiap `vercel env add` akan menanyakan nilainya (isi dari `.env`
+lokal) dan lingkungan mana yang dipakai (pilih Production, Preview,
+Development sekaligus). Setelah `vercel --prod` selesai, Vercel
+menampilkan URL publik (`https://axcn-hub-api.vercel.app` atau
+serupa) — itu yang dipakai frontend untuk memanggil API.
 
 ## Daftar endpoint
 
