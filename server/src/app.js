@@ -9,6 +9,9 @@ import { uploadRouter } from './routes/upload.js'
 
 export function createApp() {
   const app = express()
+  // Di belakang proxy Vercel; tanpa ini express-rate-limit salah membaca
+  // alamat IP pengirim dan pembatasan login jadi tidak akurat.
+  app.set('trust proxy', 1)
   app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }))
   app.use(express.json({ limit: '32kb' }))
   app.use(cookieParser())

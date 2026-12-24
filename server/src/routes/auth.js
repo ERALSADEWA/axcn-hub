@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { Router } from 'express'
+import { rateLimit } from 'express-rate-limit'
 import { d1, d1One } from '../d1.js'
 import {
   authenticate,
   clearAuthCookie,
   hashPassword,
+  requireRole,
   setAuthCookie,
   signToken,
   verifyPassword,
@@ -12,9 +14,21 @@ import {
 
 export const authRouter = Router()
 
-// Menghubungkan akun baru ke anggota yang sudah terdaftar di tabel members
-// (dibangun bersama Eral). Satu anggota hanya boleh punya satu akun.
-authRouter.post('/register', async (req, res, next) => {
+// Membatasi percobaan login (brute-force). Catatan: penyimpanannya di
+// memori proses, jadi di Vercel (serverless) batasnya per instance yang
+// sedang hangat, bukan global lintas semua instance — cukup untuk tugas
+// ini, tapi produksi sungguhan sebaiknya pakai store eksternal (mis. Redis).
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Terlalu banyak percobaan masuk. Coba lagi dalam beberapa menit.' },
+})
+
+// Hanya Superadmin yang boleh membuat akun untuk anggota, menggantikan
+// pendaftaran mandiri.
+authRouter.post('/register', authenticate(true), requireRole('admin'), async (req, res, next) => {
   try {
     const { memberId, login, email, password } = req.body ?? {}
     if (
@@ -49,21 +63,30 @@ authRouter.post('/register', async (req, res, next) => {
   }
 })
 
-authRouter.post('/login', async (req, res, next) => {
+authRouter.post('/login', loginLimiter, async (req, res, next) => {
   try {
     const { identifier, password } = req.body ?? {}
     if (typeof identifier !== 'string' || typeof password !== 'string')
-      return res.status(400).json({ error: 'Isi login/email dan sandi.' })
+      return res.status(400).json({ error: 'Isi nama lengkap, ID, atau email, beserta sandi.' })
+    const value = identifier.trim().toLowerCase()
+    if (!value) return res.status(400).json({ error: 'Isi nama lengkap, ID, atau email, beserta sandi.' })
 
-    const row = await d1One(
+    // Bisa masuk pakai login (ID), email, atau nama lengkap. Nama bisa
+    // kembar antar anggota, jadi kalau cocok lebih dari satu akun, tolak
+    // dan minta pakai ID/email supaya tidak salah masuk ke akun orang lain.
+    const rows = await d1(
       `SELECT a.id as account_id, a.password_hash, a.role, m.id as member_id, m.name, m.area, m.car,
               a.login, a.email
        FROM accounts a JOIN members m ON m.id = a.member_id
-       WHERE a.login = ? OR a.email = ?`,
-      [identifier, identifier],
+       WHERE LOWER(a.login) = ? OR LOWER(a.email) = ? OR LOWER(m.name) = ?`,
+      [value, value, value],
     )
+    if (rows.length > 1)
+      return res.status(409).json({ error: 'Nama ini dipakai lebih dari satu akun. Masuk pakai ID atau email.' })
+
+    const row = rows[0]
     const valid = row && (await verifyPassword(password, row.password_hash))
-    if (!valid) return res.status(401).json({ error: 'Login/email atau sandi salah.' })
+    if (!valid) return res.status(401).json({ error: 'Nama/ID/email atau sandi salah.' })
 
     const payload = {
       accountId: row.account_id,

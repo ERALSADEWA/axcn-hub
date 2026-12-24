@@ -114,8 +114,8 @@ Sama seperti tabel di README utama, kini dengan autentikasi sungguhan
 
 | Endpoint | Fungsi | Akses |
 | --- | --- | --- |
-| POST /api/register | Daftar akun untuk anggota yang sudah ada di tabel members | publik |
-| POST /api/login | Masuk dengan login/email + sandi | publik |
+| POST /api/register | Buat akun untuk anggota yang sudah ada di tabel members | admin |
+| POST /api/login | Masuk dengan nama lengkap, ID (login), atau email + sandi. Maks 5 percobaan/15 menit per IP | publik |
 | POST /api/logout | Keluar | — |
 | GET /api/profile | Profil akun aktif | perlu login |
 | POST /api/promote | Admin menaikkan peran anggota ke korwil/admin | admin |
