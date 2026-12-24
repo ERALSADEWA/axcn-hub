@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/api/:path(members|events|posts|likes|comments|registrations|profile|login|logout|upload)",
+      "source": "/api/:path(members|events|posts|likes|comments|registrations|profile|login|logout|upload|unlinked-members|register)",
       "destination": "https://axcn-hub-api.vercel.app/api/:path"
     }
   ],

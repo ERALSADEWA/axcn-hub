@@ -38,7 +38,7 @@ test('Portal online memakai cookie, sesi server, dan tidak mengirim peran demo',
   assert.ok(!('x-demo-role' in options.headers))
   assert.ok(url.startsWith('/api/'))
  }
- for(const path of ['promote','accounts','register','demo-login'])await assert.rejects(api(path,{}))
+ for(const path of ['promote','accounts','unlinked-members','demo-login'])await assert.rejects(api(path,{}))
 })
 test('Foto uji dikirim sebagai multipart, format lain ditolak',async t=>{
  const mock=t.mock.method(globalThis,'fetch',async()=>Response.json({url:'https://res.cloudinary.com/example/photo.jpg'}))
@@ -52,4 +52,20 @@ test('Foto uji dikirim sebagai multipart, format lain ditolak',async t=>{
 test('Sesi kedaluwarsa tidak dialihkan ke data demo',async t=>{
  t.mock.method(globalThis,'fetch',async()=>Response.json({error:'Masuk kembali'},{status:401}))
  await assert.rejects(account(),{status:401})
+})
+
+test('Daftar khusus admin membedakan nama yang sama dan menolak ID tidak valid',async t=>{
+ const {unlinkedMembers}=await import('../src/online.js')
+ const row={name:'Contoh',area:'Serci',car:'Avanza'}
+ let rows=[{...row,id:'a'},{...row,id:'b'}]
+ const mock=t.mock.method(globalThis,'fetch',async()=>Response.json(rows))
+ assert.equal((await unlinkedMembers())[1].id,'b')
+ assert.equal(mock.mock.calls[0].arguments[0],'/api/unlinked-members')
+ for(rows of [[row],[{...row,id:'a'},{...row,id:'a'}]])await assert.rejects(unlinkedMembers())
+ await assert.rejects(api('register'))
+ await api('register',{memberId:'b',login:'contoh',email:'uji@example.com',password:'uji-fiktif'})
+ const [url,options]=mock.mock.calls.at(-1).arguments
+ assert.equal(url,'/api/register')
+ assert.equal(JSON.parse(options.body).memberId,'b')
+ assert.equal(options.method,'POST')
 })

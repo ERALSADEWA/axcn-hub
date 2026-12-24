@@ -11,7 +11,7 @@ function Overview({data,role,go}){
  const joined=data.events.filter(event=>event.registered).length
  const pending=data.accounts?.filter(member=>!member.login).length
  const local=data.members.filter(member=>member.area===me?.area).length
- const action=role==='admin' ? [pending==null?'Direktori anggota':pending+' anggota tanpa akun','Anggota',pending==null?'':'accounts']
+ const action=role==='admin' ? [pending==null?'Kelola akun':pending+' anggota tanpa akun','Anggota','accounts']
   :role==='korwil' ? [local+' anggota di wilayah saya','Anggota']
   :me ? [joined+' acara saya','Profil']
   :[data.members.length+' anggota','Anggota']

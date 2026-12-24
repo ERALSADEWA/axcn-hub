@@ -35,7 +35,7 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
  <main className="wrap" key={role+page} aria-busy={busy}>
  <div className="notice"><a href="#komunitas" style={{color:"inherit"}}>← Situs publik</a> · {online?'Uji online · Data bersama · Keluar sebelum meninggalkan perangkat':'Prototipe AXCN · Data simulasi · Gunakan nama fiktif'}</div>
  {error&&<div role="alert">{error} <button onClick={()=>{fail('');reload(retry+1)}}>Coba lagi</button></div>}
- {!data?!error&&<p role="status">Memuat data…</p>:page==='Beranda'?<Dashboard {...ctx} data={data} go={go}/>: page==='Anggota'?<Directory initialManage={focus==='accounts'} {...ctx} members={data.members} accounts={data.accounts}/>:page==='Acara'?<Events {...ctx} events={data.events} focus={focus}/>:<>
+ {!data?!error&&<p role="status">Memuat data…</p>:page==='Beranda'?<Dashboard {...ctx} data={data} go={go}/>: page==='Anggota'?<Directory expire={expire} initialManage={focus==='accounts'} {...ctx} members={data.members} accounts={data.accounts}/>:page==='Acara'?<Events {...ctx} events={data.events} focus={focus}/>:<>
  <h1>Profil</h1><Profile {...ctx} events={data.events} go={go} logout={exit}/>{online&&ctx.me&&<PhotoUpload expire={expire}/>}</>}
  </main></div>{busy&&<div role="status" className="saving">Menyimpan…</div>}</div>
 }

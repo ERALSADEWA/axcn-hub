@@ -35,9 +35,9 @@ export function OnlinePortal({App,initialPage}){
   <div className="entry-body">
    <strong className="entry-label">PORTAL ANGGOTA · UJI ONLINE</strong>
    <h1>Masuk ke AXCN</h1>
-   <p>Gunakan akun uji dari pengurus. Jangan masukkan sandi pribadi. Perubahan tersimpan di server bersama.</p>
+   <p>Gunakan akun uji dari pengurus. Jangan masukkan sandi pribadi. Jika nama sama, gunakan ID atau email. Perubahan tersimpan di server bersama.</p>
    <form onSubmit={login}>
-    <label>ID atau email akun uji<input required name="identifier" autoComplete="username" autoCapitalize="none" placeholder="ID anggota atau email"/></label>
+    <label>Nama lengkap, ID atau email akun uji<input required name="identifier" autoComplete="username" autoCapitalize="none" placeholder="Nama, ID atau email"/></label>
     <label>Kata sandi uji<input name="password" required type="password" autoComplete="current-password"/></label>
     {error&&<p role="alert">{error}</p>}
     <button className="primary" disabled={busy}>{busy?'Memeriksa sesi…':'Masuk →'}</button>

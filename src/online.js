@@ -1,6 +1,6 @@
 // Koneksi melalui origin frontend. Hanya rute yang dipakai portal uji.
 const methods={
- profile:['GET'], members:['GET','POST'], events:['GET'], posts:['GET','POST'],
+ profile:['GET'], 'unlinked-members':['GET'], register:['POST'], members:['GET','POST'], events:['GET'], posts:['GET','POST'],
  login:['POST'], logout:['POST'], likes:['POST'], comments:['POST'], registrations:['POST'], upload:['POST']
 }
 export async function api(path,data){
@@ -32,4 +32,11 @@ export async function uploadPhoto(file){
  const {url}=await api('upload',body)
  if(new URL(url).origin!=='https://res.cloudinary.com')throw Error('Tautan foto tidak dikenali.')
  return url
+}
+
+export async function unlinkedMembers(){
+ const rows=await api('unlinked-members')
+ if(!Array.isArray(rows)||rows.some(row=>!['id','name','area','car'].every(k=>typeof row?.[k]==='string'&&row[k].trim()))||
+    new Set(rows.map(row=>row.id)).size!==rows.length)throw Error('Daftar anggota tidak valid. Hubungi pengurus.')
+ return rows
 }

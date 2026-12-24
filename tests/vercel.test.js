@@ -20,3 +20,19 @@ test('Hanya build demo Vercel yang mengaktifkan data browser',async()=>{
   assert.ok(!files.some(file=>/AXCN-Lokal|\.demo\/|\.sqlite/.test(file.fileName)))
  }
 })
+
+test('Tab akun online hanya muncul untuk admin dan kedua rute tersedia melalui Vercel',async()=>{
+ const {createElement}=await import('react')
+ const {renderToStaticMarkup}=await import('react-dom/server')
+ const {App}=await importAfterBuild()
+ for(const role of ['guest','member','korwil','admin']){
+  const html=renderToStaticMarkup(createElement(App,{initialPage:'Anggota',initialRole:role,initialData:{members:[],profile:role==='guest'?null:{role,area:'Serci'}}}))
+  assert.equal(html.includes('Kelola akun'),role==='admin')
+ }
+ const route=JSON.parse(readFileSync('vercel.json','utf8')).rewrites[0].source
+ for(const name of ['register','unlinked-members'])assert.ok(route.includes(name))
+ async function importAfterBuild(){
+  await build({mode:'online',logLevel:'error',build:{ssr:'src/main.jsx',outDir:'dist/ssr-online'}})
+  return import('../dist/ssr-online/main.js')
+ }
+})
