@@ -3,7 +3,7 @@ import { Router } from 'express'
 import multer from 'multer'
 import { d1 } from '../d1.js'
 import { authenticate } from '../auth.js'
-import { uploadImage } from '../r2.js'
+import { uploadImage } from '../cloudinary.js'
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } })
 

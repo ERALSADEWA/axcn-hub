@@ -13,10 +13,9 @@ README utama repo ini.
 - **Cloudflare D1** — database (SQLite terkelola), diakses lewat REST API
   Cloudflare (bukan binding Workers), supaya tetap bisa dipanggil dari
   Express biasa yang di-deploy di Render.
-- **Cloudflare R2** — penyimpanan foto, kompatibel API S3, dipanggil
-  dengan `@aws-sdk/client-s3`. Dipilih karena 10 GB gratis dan tanpa
-  biaya transfer keluar (cocok untuk tugas yang akan dibuka berkali-kali
-  saat presentasi).
+- **Cloudinary** — penyimpanan foto. Dipilih karena gratis sampai 25 GB
+  tanpa perlu mendaftarkan kartu kredit (beda dengan Cloudflare R2 yang
+  mewajibkan kartu walau masih di batas gratis).
 - **bcryptjs** — hash sandi. **jsonwebtoken** — sesi login lewat cookie
   httpOnly.
 
@@ -36,16 +35,13 @@ README utama repo ini.
    ```
 4. Isi `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `CF_D1_DATABASE_ID` di `.env`.
 
-## Menyiapkan Cloudflare R2
+## Menyiapkan Cloudinary
 
-1. **R2 → Buat bucket**, misalnya `axcn-hub-images`.
-2. Aktifkan akses publik bucket (R2.dev subdomain atau custom domain),
-   catat URL publiknya untuk `R2_PUBLIC_URL`.
-3. **R2 → Manage API tokens** → buat token dengan izin baca/tulis objek.
-   Catat Access Key ID dan Secret Access Key, serta endpoint S3
-   (`https://<account_id>.r2.cloudflarestorage.com`).
-4. Isi `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`,
-   `R2_BUCKET`, `R2_PUBLIC_URL` di `.env`.
+1. Daftar gratis di cloudinary.com (tanpa kartu kredit).
+2. Di **Dashboard**, catat **Cloud Name**, **API Key**, dan **API Secret**
+   yang tampil begitu masuk.
+3. Isi `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+   `CLOUDINARY_API_SECRET` di `.env`.
 
 ## Menjalankan lokal
 
@@ -58,7 +54,8 @@ npm run dev
 
 Server jalan di `http://localhost:3000`. Jalankan pengujian dengan
 `npm test` — pengujian ini hanya menguji logika murni (validasi, hash
-sandi, token) dan tidak menghubungi D1/R2, jadi tidak butuh kredensial.
+sandi, token) dan tidak menghubungi D1/Cloudinary, jadi tidak butuh
+kredensial.
 
 ## Deploy ke Render
 

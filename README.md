@@ -82,7 +82,7 @@ npm test
 BIMAKARA, Institut Teknologi Tangerang Selatan
 
 - **Eral Shabya Dewantara** mengerjakan frontend React, integrasi klien HTTP, database anggota dan wilayah, API sementara untuk pengujian lokal, serta dokumentasi dan deployment demo.
-- **Naufal Fatu Rahmadhan (Opung)** bertanggung jawab atas API produksi, autentikasi, otorisasi, penyimpanan gambar, database selain anggota dan wilayah, serta deployment backend. Kode API produksi ada di folder [`server/`](server/): Express + Cloudflare D1 (database) + Cloudflare R2 (foto), lengkap dengan migrasi tabel dan pengujian logika. Deployment ke Render masih berjalan.
+- **Naufal Fatu Rahmadhan (Opung)** bertanggung jawab atas API produksi, autentikasi, otorisasi, penyimpanan gambar, database selain anggota dan wilayah, serta deployment backend. Kode API produksi ada di folder [`server/`](server/): Express + Cloudflare D1 (database) + Cloudinary (foto), lengkap dengan migrasi tabel dan pengujian logika. Deployment ke Render masih berjalan.
 
 ## Database lokal
 
@@ -90,7 +90,7 @@ Saat server Vite pertama kali berjalan, aplikasi membuat `.demo/axcn.sqlite` den
 
 ## Panduan integrasi untuk Opung
 
-**Status: diimplementasikan di [`server/`](server/)** (lihat `server/README.md` untuk cara setup D1/R2 dan deploy). Daftar di bawah ini jadi catatan rencana awal; endpoint yang sudah jadi didaftar ulang di `server/README.md` dengan aturan akses per peran.
+**Status: diimplementasikan di [`server/`](server/)** (lihat `server/README.md` untuk cara setup D1/Cloudinary dan deploy). Daftar di bawah ini jadi catatan rencana awal; endpoint yang sudah jadi didaftar ulang di `server/README.md` dengan aturan akses per peran.
 
 1. Siapkan login dan sesi. Tentukan hak akses di server dari akun pengguna. Header `x-demo-role` hanya untuk simulasi lokal.
 2. Serci adalah satu wilayah dengan dua Korwil. Izinkan beberapa akun Korwil mengacu ke wilayah yang sama. Sepakati pemetaan ID akun ke ID anggota dengan Eral. Hubungkan API ke tabel anggota dan wilayah. Batasi Korwil ke wilayahnya dan tampilkan hanya nama, wilayah dan mobil di direktori publik.
