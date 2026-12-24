@@ -107,6 +107,20 @@ ikut terkirim:
    bukan path relatif `/api/...` seperti sekarang di `src/api.js` (itu
    cuma jalan karena diasumsikan API-nya satu origin dengan frontend).
 
+## Kebijakan akun (disengaja, bukan keterbatasan)
+
+- **Tidak ada pendaftaran mandiri.** Satu-satunya jalan punya akun adalah
+  dibuatkan Superadmin lewat `POST /api/register`. Anggota yang belum
+  dibuatkan akun tidak bisa login sama sekali — percobaan login untuk
+  nama/ID/email yang tidak punya akun ditolak dengan pesan yang sama
+  seperti sandi salah (supaya tidak bocor anggota mana yang sudah/belum
+  punya akun).
+- **Google Sign-In (rencana ke depan) hanya untuk menghubungkan akun yang
+  sudah ada**, bukan membuat akun otomatis. Alurnya nanti: anggota login
+  dulu dengan akun yang sudah dibuatkan Superadmin, baru menautkan akun
+  Google-nya dari halaman profil. Login via Google tanpa akun yang sudah
+  ada harus ditolak, sama seperti login biasa.
+
 ## Daftar endpoint
 
 Sama seperti tabel di README utama, kini dengan autentikasi sungguhan
