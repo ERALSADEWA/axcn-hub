@@ -1,20 +1,59 @@
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express from 'express'
+import { rateLimit } from 'express-rate-limit'
+import helmet from 'helmet'
 import { authRouter } from './routes/auth.js'
 import { eventsRouter } from './routes/events.js'
 import { membersRouter } from './routes/members.js'
 import { postsRouter } from './routes/posts.js'
 import { uploadRouter } from './routes/upload.js'
 
+// CORS_ORIGIN boleh berisi beberapa alamat dipisah koma (frontend demo
+// Vercel dan frontend GitHub Pages punya domain berbeda).
+const allowedOrigins = (process.env.CORS_ORIGIN ?? '').split(',').map((o) => o.trim()).filter(Boolean)
+
+// Pembatas umum buat semua rute /api, bukan cuma login: mencegah satu
+// alamat IP membanjiri server dan menghabiskan kuota gratis D1/Cloudinary
+// (lihat SECURITY.md soal pembahasan beban/DoS). Login punya batas lebih
+// ketat sendiri di routes/auth.js.
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Terlalu banyak permintaan. Coba lagi sebentar lagi.' },
+})
+
 export function createApp() {
   const app = express()
   // Di belakang proxy Vercel; tanpa ini express-rate-limit salah membaca
   // alamat IP pengirim dan pembatasan login jadi tidak akurat.
   app.set('trust proxy', 1)
-  app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }))
+  app.disable('x-powered-by')
+  // crossOriginResourcePolicy default Helmet ('same-origin') memblokir
+  // fetch lintas domain walau CORS di bawah mengizinkannya — API ini
+  // memang untuk dipakai lintas domain, jadi longgarkan itu saja.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) callback(null, true)
+        else callback(Object.assign(new Error('Origin tidak diizinkan.'), { status: 403 }))
+      },
+      credentials: true,
+    }),
+  )
   app.use(express.json({ limit: '32kb' }))
   app.use(cookieParser())
+  app.use('/api', apiLimiter)
+  // Data di sini selalu bergantung pada siapa yang login (status
+  // suka/komentar/pendaftaran berbeda per akun) — jangan sampai di-cache
+  // CDN atau browser dan tersaji ke akun lain.
+  app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'no-store')
+    next()
+  })
 
   app.use('/api', authRouter)
   app.use('/api', membersRouter)

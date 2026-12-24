@@ -11,8 +11,15 @@ export function verifyPassword(password, hash) {
   return bcrypt.compare(password, hash)
 }
 
+// 30 hari terlalu lama untuk token yang tidak bisa dicabut sebelum
+// kedaluwarsa (tidak ada daftar token yang diblokir di server) — 7 hari
+// mengurangi jendela waktu kalau token bocor, tanpa terlalu sering
+// memaksa login ulang untuk tugas kuliah ini.
+const SESSION_DURATION = '7d'
+const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
+
 export function signToken(payload) {
-  return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '30d' })
+  return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: SESSION_DURATION })
 }
 
 // Frontend (GitHub Pages) dan backend (Vercel) beda domain, jadi cookie
@@ -27,7 +34,7 @@ export function setAuthCookie(res, token) {
     httpOnly: true,
     secure: crossSite,
     sameSite: crossSite ? 'none' : 'lax',
-    maxAge: 30 * 24 * 60 * 60 * 1000,
+    maxAge: SESSION_MAX_AGE_MS,
   })
 }
 
