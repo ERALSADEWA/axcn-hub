@@ -90,6 +90,23 @@ Development sekaligus). Setelah `vercel --prod` selesai, Vercel
 menampilkan URL publik (`https://axcn-hub-api.vercel.app` atau
 serupa) — itu yang dipakai frontend untuk memanggil API.
 
+## Penting untuk integrasi frontend (buat Eral)
+
+Frontend (GitHub Pages) dan backend ini (Vercel) ada di domain berbeda,
+jadi dua hal ini **wajib** ada di kode frontend supaya cookie sesi login
+ikut terkirim:
+
+1. Setiap `fetch` ke API ini harus menyertakan `credentials: 'include'`,
+   misalnya:
+   ```js
+   fetch('https://axcn-hub-api.vercel.app/api/profile', { credentials: 'include' })
+   ```
+   Tanpa ini, browser tidak mengirim cookie `axcn_token` sama sekali dan
+   semua permintaan akan dianggap belum login.
+2. URL API harus alamat penuh (`https://axcn-hub-api.vercel.app/api/...`),
+   bukan path relatif `/api/...` seperti sekarang di `src/api.js` (itu
+   cuma jalan karena diasumsikan API-nya satu origin dengan frontend).
+
 ## Daftar endpoint
 
 Sama seperti tabel di README utama, kini dengan autentikasi sungguhan
@@ -110,7 +127,7 @@ Sama seperti tabel di README utama, kini dengan autentikasi sungguhan
 | POST /api/comments | Kirim komentar | perlu login |
 | GET /api/events | Agenda + status pendaftaran | publik (status beda jika login) |
 | POST /api/registrations | Daftar Kopdar/Kopsan/Touring | perlu login |
-| POST /api/upload | Unggah foto (field `image`, JPEG/PNG/WebP, maks 5 MB) | perlu login |
+| POST /api/upload | Unggah foto (field `image`, JPEG/PNG/WebP, maks 4 MB) | perlu login |
 
 ## Akun demo setelah seed
 

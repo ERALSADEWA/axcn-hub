@@ -8,7 +8,9 @@ cloudinary.config({
 })
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
-const MAX_BYTES = 5 * 1024 * 1024
+// Di bawah batas ukuran body request Vercel (~4.5 MB di paket gratis),
+// supaya pesan galat kita yang tampil, bukan galat generik dari Vercel.
+const MAX_BYTES = 4 * 1024 * 1024
 
 // Cloudinary (bukan Cloudflare R2): tingkat gratisnya tidak minta kartu
 // kredit, cukup untuk tugas kuliah. https://cloudinary.com/documentation
@@ -17,7 +19,7 @@ export function uploadImage(file) {
   if (!ALLOWED_TYPES.has(file.mimetype))
     throw Object.assign(new Error('Format gambar harus JPEG, PNG, atau WebP.'), { status: 400 })
   if (file.size > MAX_BYTES)
-    throw Object.assign(new Error('Ukuran gambar maksimal 5 MB.'), { status: 400 })
+    throw Object.assign(new Error('Ukuran gambar maksimal 4 MB.'), { status: 400 })
 
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(

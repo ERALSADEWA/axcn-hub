@@ -15,17 +15,26 @@ export function signToken(payload) {
   return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '30d' })
 }
 
+// Frontend (GitHub Pages) dan backend (Vercel) beda domain, jadi cookie
+// harus sameSite:'none' + secure:true (keduanya WAJIB dipasang bersamaan,
+// kalau tidak browser menolak mengirim cookie-nya lintas domain) begitu
+// berjalan di produksi. Di localhost tetap 'lax' karena 'none' butuh
+// HTTPS, yang tidak ada di http://localhost.
+const crossSite = process.env.NODE_ENV === 'production'
+
 export function setAuthCookie(res, token) {
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: crossSite,
+    sameSite: crossSite ? 'none' : 'lax',
     maxAge: 30 * 24 * 60 * 60 * 1000,
   })
 }
 
 export function clearAuthCookie(res) {
-  res.clearCookie(COOKIE_NAME)
+  // Atribut harus sama persis dengan setAuthCookie, kalau tidak browser
+  // menganggapnya cookie yang berbeda dan tidak menghapus yang asli.
+  res.clearCookie(COOKIE_NAME, { secure: crossSite, sameSite: crossSite ? 'none' : 'lax' })
 }
 
 // required=true: tolak permintaan tanpa sesi valid (401).
