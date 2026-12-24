@@ -170,10 +170,12 @@ lanjutan. Semua sudah dikerjakan:
    `accountId` + `token_version`; peran/wilayah/dll selalu diambil ulang
    dari D1 di setiap permintaan (`src/auth.js`). Mengubah sandi menaikkan
    `token_version` dan langsung mencabut semua sesi lama akun itu.
-4. **Rate limiter terdistribusi** — `src/rateLimiter.js` otomatis beralih
-   ke Upstash Redis (REST API) kalau env var-nya diisi, fallback ke
-   memori proses kalau belum. Lihat README bagian "Rate limiter dan
-   Upstash Redis".
+4. **Rate limiter terdistribusi** — aktif di produksi memakai Upstash
+   Redis (REST API). Diverifikasi langsung: kunci pembatas untuk alamat
+   IP asli (bukan `::1` lokal) benar-benar tersimpan di Redis setelah
+   permintaan ke `axcn-hub-api.vercel.app`, membuktikan batasnya global
+   lintas semua instance serverless, bukan cuma per instance yang
+   sedang hangat. Lihat README bagian "Rate limiter dan Upstash Redis".
 5. **Validasi isi file + batas per akun** — unggahan foto diperiksa byte
    pembukanya (magic number), bukan cuma mimetype yang diklaim klien;
    maksimal 20 unggahan/akun/hari.

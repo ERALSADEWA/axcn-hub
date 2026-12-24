@@ -146,22 +146,22 @@ Sama seperti tabel di README utama, kini dengan autentikasi sungguhan
 | POST /api/registrations | Daftar Kopdar/Kopsan/Touring | perlu login |
 | POST /api/upload | Unggah foto (field `image`, JPEG/PNG/WebP, maks 4 MB) | perlu login |
 
-## Rate limiter dan Upstash Redis (opsional)
+## Rate limiter dan Upstash Redis
 
-Secara default, pembatas laju (login & umum) disimpan di memori proses —
-cukup untuk tugas kuliah, tapi di Vercel (serverless) batasnya per
-instance yang sedang hangat, bukan global lintas semua instance. Untuk
-pembatas yang benar-benar global, isi dua env var ini (akun
-[Upstash](https://upstash.com), Redis REST API, tingkat gratis):
+Pembatas laju (login & umum) memakai [Upstash](https://upstash.com)
+Redis (REST API, tingkat gratis) lewat dua env var ini, sudah diisi di
+produksi:
 
 ```
 UPSTASH_REDIS_REST_URL=...
 UPSTASH_REDIS_REST_TOKEN=...
 ```
 
-Begitu keduanya ada, `src/rateLimiter.js` otomatis beralih memakainya —
-tidak ada kode lain yang perlu diubah. Tanpa keduanya, perilaku lama
-(memori proses) tetap berjalan seperti biasa.
+`src/rateLimiter.js` otomatis memakainya begitu keduanya ada — jadi
+batasnya benar-benar global lintas semua instance serverless Vercel,
+bukan cuma per instance yang sedang hangat. Kalau dua env var ini
+kosong (mis. di lokal tanpa mau setup Upstash sendiri), otomatis
+fallback ke memori proses tanpa perlu ubah kode.
 
 ## Akun demo setelah seed
 
