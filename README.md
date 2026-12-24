@@ -82,13 +82,15 @@ npm test
 BIMAKARA, Institut Teknologi Tangerang Selatan
 
 - **Eral Shabya Dewantara** mengerjakan frontend React, integrasi klien HTTP, database anggota dan wilayah, API sementara untuk pengujian lokal, serta dokumentasi dan deployment demo.
-- **Naufal Fatu Rahmadhan (Opung)** bertanggung jawab atas API produksi, autentikasi, otorisasi, penyimpanan gambar, database selain anggota dan wilayah, serta deployment backend. Pekerjaan produksi ini masih direncanakan.
+- **Naufal Fatu Rahmadhan (Opung)** bertanggung jawab atas API produksi, autentikasi, otorisasi, penyimpanan gambar, database selain anggota dan wilayah, serta deployment backend. Kode API produksi ada di folder [`server/`](server/): Express + Cloudflare D1 (database) + Cloudflare R2 (foto), lengkap dengan migrasi tabel dan pengujian logika. Deployment ke Render masih berjalan.
 
 ## Database lokal
 
 Saat server Vite pertama kali berjalan, aplikasi membuat `.demo/axcn.sqlite` dengan tabel `areas` dan `members`. Delapan anggota fiktif tersebar di tiga wilayah. Jika ada `.demo/data.json` dari versi sebelumnya, aplikasi mengimpor isinya sekali dan membiarkan file asal tetap utuh. Tabel sementara `demo_state` menyimpan kabar, interaksi, agenda dan pendaftaran sebagai JSON. Folder `.demo/` diabaikan Git.
 
 ## Panduan integrasi untuk Opung
+
+**Status: diimplementasikan di [`server/`](server/)** (lihat `server/README.md` untuk cara setup D1/R2 dan deploy). Daftar di bawah ini jadi catatan rencana awal; endpoint yang sudah jadi didaftar ulang di `server/README.md` dengan aturan akses per peran.
 
 1. Siapkan login dan sesi. Tentukan hak akses di server dari akun pengguna. Header `x-demo-role` hanya untuk simulasi lokal.
 2. Serci adalah satu wilayah dengan dua Korwil. Izinkan beberapa akun Korwil mengacu ke wilayah yang sama. Sepakati pemetaan ID akun ke ID anggota dengan Eral. Hubungkan API ke tabel anggota dan wilayah. Batasi Korwil ke wilayahnya dan tampilkan hanya nama, wilayah dan mobil di direktori publik.
