@@ -145,11 +145,15 @@ Sama seperti tabel di README utama, kini dengan autentikasi sungguhan
 
 ## Akun demo setelah seed
 
-Sandi semua akun demo: `Axcn12345` (ganti sebelum dipakai sungguhan).
-
 | Login | Peran | Wilayah |
 | --- | --- | --- |
 | AX-001 | Anggota | Kota Tangerang |
 | AX-002 | Superadmin | Tangkab |
 | AX-005 | Korwil | Kota Tangerang |
 | AX-007, AX-008 | Korwil (dua koordinator) | Serci |
+
+Sandinya **sengaja tidak ditulis di sini** — file ini publik di GitHub, jadi
+sandi yang ditulis di sini bukan lagi rahasia buat siapa pun yang buka repo.
+Sandi tiap akun demo sudah dirotasi ke nilai acak lewat `UPDATE` langsung ke
+D1 (bukan lewat berkas seed yang ter-commit); minta sandinya lewat kanal
+pribadi (chat), jangan pernah ditulis ulang ke berkas yang di-commit.

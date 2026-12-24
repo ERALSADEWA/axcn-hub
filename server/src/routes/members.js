@@ -6,9 +6,29 @@ import { CAR_TYPES, canManageArea, validateField } from '../logic.js'
 
 export const membersRouter = Router()
 
-membersRouter.get('/members', async (req, res, next) => {
+// Wajib login (peran apa pun) supaya direktori tidak bisa diambil langsung
+// dari API oleh pengunjung anonim, selaras dengan direktori yang memang
+// disembunyikan dari pengunjung di frontend.
+membersRouter.get('/members', authenticate(true), async (req, res, next) => {
   try {
     const rows = await d1('SELECT name, area, car FROM members ORDER BY rowid')
+    res.json(rows)
+  } catch (error) {
+    next(error)
+  }
+})
+
+// Khusus Superadmin: anggota yang belum punya akun, dengan ID internal
+// (memberId) yang dibutuhkan POST /register — ID ini sengaja tidak pernah
+// diekspos lewat GET /members yang publik/direktori biasa.
+membersRouter.get('/unlinked-members', authenticate(true), requireRole('admin'), async (req, res, next) => {
+  try {
+    const rows = await d1(
+      `SELECT m.id, m.name, m.area, m.car FROM members m
+       LEFT JOIN accounts a ON a.member_id = m.id
+       WHERE a.id IS NULL
+       ORDER BY m.rowid`,
+    )
     res.json(rows)
   } catch (error) {
     next(error)

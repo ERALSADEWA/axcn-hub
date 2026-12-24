@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { Router } from 'express'
-import { rateLimit } from 'express-rate-limit'
 import { d1, d1One } from '../d1.js'
+import { validateEmail, validateLogin, validatePassword } from '../logic.js'
+import { createRateLimiter } from '../rateLimiter.js'
 import {
   authenticate,
   clearAuthCookie,
@@ -14,15 +15,13 @@ import {
 
 export const authRouter = Router()
 
-// Membatasi percobaan login (brute-force). Catatan: penyimpanannya di
-// memori proses, jadi di Vercel (serverless) batasnya per instance yang
-// sedang hangat, bukan global lintas semua instance — cukup untuk tugas
-// ini, tapi produksi sungguhan sebaiknya pakai store eksternal (mis. Redis).
-const loginLimiter = rateLimit({
+// Membatasi percobaan login (brute-force). Otomatis terdistribusi
+// (Upstash Redis) kalau env var-nya ada, kalau belum fallback ke memori
+// proses — lihat src/rateLimiter.js.
+const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   limit: 5,
-  standardHeaders: true,
-  legacyHeaders: false,
+  keyPrefix: 'login',
   message: { error: 'Terlalu banyak percobaan masuk. Coba lagi dalam beberapa menit.' },
 })
 
@@ -30,25 +29,26 @@ const loginLimiter = rateLimit({
 // pendaftaran mandiri.
 authRouter.post('/register', authenticate(true), requireRole('admin'), async (req, res, next) => {
   try {
-    const { memberId, login, email, password } = req.body ?? {}
-    if (
-      typeof memberId !== 'string' ||
-      typeof login !== 'string' ||
-      typeof email !== 'string' ||
-      typeof password !== 'string' ||
-      password.length < 8
-    ) {
-      return res.status(400).json({ error: 'Lengkapi semua isian; sandi minimal 8 karakter.' })
+    const { memberId } = req.body ?? {}
+    // Login dan email dinormalisasi (trim + lowercase) sebelum disimpan
+    // dan sebelum dicek keunikannya, supaya "AX-001" dan "ax-001" dianggap
+    // akun yang sama — samain persis dengan normalisasi di frontend.
+    const login = validateLogin(req.body?.login)
+    const email = validateEmail(req.body?.email)
+    const password = req.body?.password
+    if (typeof memberId !== 'string' || !login || !email || !validatePassword(password)) {
+      return res
+        .status(400)
+        .json({ error: 'Periksa ID dan email; sandi 8–72 byte (emoji bisa memakai beberapa byte).' })
     }
 
     const member = await d1One('SELECT id FROM members WHERE id = ?', [memberId])
     if (!member) return res.status(404).json({ error: 'Anggota tidak ditemukan.' })
 
-    const existing = await d1One('SELECT id FROM accounts WHERE member_id = ? OR login = ? OR email = ?', [
-      memberId,
-      login,
-      email,
-    ])
+    const existing = await d1One(
+      'SELECT id FROM accounts WHERE member_id = ? OR LOWER(login) = ? OR LOWER(email) = ?',
+      [memberId, login, email],
+    )
     if (existing) return res.status(409).json({ error: 'Akun untuk anggota, login, atau email ini sudah ada.' })
 
     const id = randomUUID()
@@ -75,8 +75,7 @@ authRouter.post('/login', loginLimiter, async (req, res, next) => {
     // kembar antar anggota, jadi kalau cocok lebih dari satu akun, tolak
     // dan minta pakai ID/email supaya tidak salah masuk ke akun orang lain.
     const rows = await d1(
-      `SELECT a.id as account_id, a.password_hash, a.role, m.id as member_id, m.name, m.area, m.car,
-              a.login, a.email
+      `SELECT a.id as account_id, a.password_hash, a.token_version
        FROM accounts a JOIN members m ON m.id = a.member_id
        WHERE LOWER(a.login) = ? OR LOWER(a.email) = ? OR LOWER(m.name) = ?`,
       [value, value, value],
@@ -88,17 +87,10 @@ authRouter.post('/login', loginLimiter, async (req, res, next) => {
     const valid = row && (await verifyPassword(password, row.password_hash))
     if (!valid) return res.status(401).json({ error: 'Nama/ID/email atau sandi salah.' })
 
-    const payload = {
-      accountId: row.account_id,
-      memberId: row.member_id,
-      role: row.role,
-      area: row.area,
-      car: row.car,
-      name: row.name,
-      login: row.login,
-      email: row.email,
-    }
-    setAuthCookie(res, signToken(payload))
+    // Payload JWT sengaja minimal (hanya identitas + versi token). Peran,
+    // wilayah, dsb selalu diambil ulang dari D1 di authenticate() — lihat
+    // catatan di src/auth.js.
+    setAuthCookie(res, signToken({ accountId: row.account_id, tokenVersion: row.token_version }))
     res.json({ ok: true })
   } catch (error) {
     next(error)
@@ -113,6 +105,32 @@ authRouter.post('/logout', (req, res) => {
 authRouter.get('/profile', authenticate(true), (req, res) => {
   const { role, area, car, name, login, email } = req.account
   res.json({ korwil: role === 'korwil', role, area, car, name, login, email })
+})
+
+// Menaikkan token_version mencabut semua sesi lama akun ini (termasuk di
+// perangkat lain) sekaligus — lalu sesi yang baru saja ganti sandi diberi
+// token baru di bawah supaya pengguna tidak ikut ter-logout.
+authRouter.post('/change-password', authenticate(true), async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body ?? {}
+    if (typeof currentPassword !== 'string' || !validatePassword(newPassword))
+      return res.status(400).json({ error: 'Periksa sandi saat ini dan sandi baru (8–72 byte).' })
+
+    const row = await d1One('SELECT password_hash FROM accounts WHERE id = ?', [req.account.accountId])
+    if (!row || !(await verifyPassword(currentPassword, row.password_hash)))
+      return res.status(401).json({ error: 'Sandi saat ini salah.' })
+
+    const newHash = await hashPassword(newPassword)
+    await d1(
+      'UPDATE accounts SET password_hash = ?, token_version = token_version + 1 WHERE id = ?',
+      [newHash, req.account.accountId],
+    )
+    const updated = await d1One('SELECT token_version FROM accounts WHERE id = ?', [req.account.accountId])
+    setAuthCookie(res, signToken({ accountId: req.account.accountId, tokenVersion: updated.token_version }))
+    res.json({ ok: true })
+  } catch (error) {
+    next(error)
+  }
 })
 
 // Admin menaikkan peran anggota yang sudah mendaftar akun sendiri

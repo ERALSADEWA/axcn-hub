@@ -1,8 +1,9 @@
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express from 'express'
-import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
+import { createRateLimiter } from './rateLimiter.js'
+import { csrfGuard } from './csrf.js'
 import { authRouter } from './routes/auth.js'
 import { eventsRouter } from './routes/events.js'
 import { membersRouter } from './routes/members.js'
@@ -16,16 +17,23 @@ const allowedOrigins = (process.env.CORS_ORIGIN ?? '').split(',').map((o) => o.t
 // Pembatas umum buat semua rute /api, bukan cuma login: mencegah satu
 // alamat IP membanjiri server dan menghabiskan kuota gratis D1/Cloudinary
 // (lihat SECURITY.md soal pembahasan beban/DoS). Login punya batas lebih
-// ketat sendiri di routes/auth.js.
-const apiLimiter = rateLimit({
+// ketat sendiri di routes/auth.js. Otomatis terdistribusi (Upstash) kalau
+// env var-nya ada — lihat src/rateLimiter.js.
+const apiLimiter = createRateLimiter({
   windowMs: 60 * 1000,
   limit: 120,
-  standardHeaders: true,
-  legacyHeaders: false,
+  keyPrefix: 'api',
   message: { error: 'Terlalu banyak permintaan. Coba lagi sebentar lagi.' },
 })
 
 export function createApp() {
+  // Gagal cepat saat boot kalau JWT_SECRET belum diset atau terlalu pendek,
+  // daripada diam-diam menandatangani token dengan kunci lemah/undefined
+  // dan baru ketahuan pas ada yang login.
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    throw new Error('JWT_SECRET belum diset atau kurang dari 32 karakter.')
+  }
+
   const app = express()
   // Di belakang proxy Vercel; tanpa ini express-rate-limit salah membaca
   // alamat IP pengirim dan pembatasan login jadi tidak akurat.
@@ -54,6 +62,7 @@ export function createApp() {
     res.set('Cache-Control', 'no-store')
     next()
   })
+  app.use('/api', csrfGuard)
 
   app.use('/api', authRouter)
   app.use('/api', membersRouter)

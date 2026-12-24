@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { canManageArea, isStaff, validateField, validatePassengers } from '../src/logic.js'
+import {
+  canManageArea,
+  isStaff,
+  normalizeIdentifier,
+  validateEmail,
+  validateField,
+  validateLogin,
+  validatePassengers,
+  validatePassword,
+} from '../src/logic.js'
 
 test('Hanya admin dan korwil yang staf', () => {
   assert.equal(isStaff('admin'), true)
@@ -33,4 +42,25 @@ test('Jumlah penumpang touring 0-6, selain itu ditolak', () => {
   assert.equal(validatePassengers('7'), null)
   assert.equal(validatePassengers('-1'), null)
   assert.equal(validatePassengers('abc'), null)
+})
+
+test('ID login dan email dinormalisasi (trim + lowercase)', () => {
+  assert.equal(normalizeIdentifier('  AX-001  '), 'ax-001')
+  assert.equal(validateLogin('  AX-001  '), 'ax-001')
+  assert.equal(validateLogin(''), null)
+  assert.equal(validateLogin('x'.repeat(81)), null)
+  assert.equal(validateEmail(' Opung@Example.COM '), 'opung@example.com')
+  assert.equal(validateEmail('bukan-email'), null)
+  assert.equal(validateEmail('a@b.com'.padStart(260, 'a')), null)
+})
+
+test('Sandi 8-72 byte, bcrypt diam-diam memotong di atas itu', () => {
+  assert.equal(validatePassword('pendek1'), false)
+  assert.equal(validatePassword('Axcn12345'), true)
+  assert.equal(validatePassword('a'.repeat(72)), true)
+  assert.equal(validatePassword('a'.repeat(73)), false)
+  // emoji 4 byte UTF-8: 18 emoji = 72 byte, pas di batas
+  assert.equal(validatePassword('😀'.repeat(18)), true)
+  assert.equal(validatePassword('😀'.repeat(19)), false)
+  assert.equal(validatePassword(12345678), false)
 })
