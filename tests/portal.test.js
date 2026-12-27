@@ -32,3 +32,28 @@ test('Ganti sandi online memeriksa ulang sandi baru dan mengirim hanya dua field
  assert.equal(options.method,'POST')
  assert.deepEqual(Object.keys(JSON.parse(options.body)),['currentPassword','newPassword'])
 })
+
+import {eventHash,readRoute,eventURL,eventCalendar,eventTime} from '../src/eventLinks.js'
+
+test('Tautan acara mengarah ke agenda publik dan mempertahankan pilihan di portal',()=>{
+ const id='tour/Serci #1'
+ assert.deepEqual(readRoute(eventHash(id)),{portal:false,events:false,id})
+ assert.deepEqual(readRoute(eventHash(id,true)),{portal:true,events:true,id})
+ assert.equal(new URL(eventURL(id)).hash,eventHash(id))
+ assert.equal(readRoute('#acara').events,true)
+ assert.equal(readRoute('#portal').portal,true)
+ assert.equal(readRoute('#agenda/%ZZ').id,'')
+})
+test('Kalender WIB tetap tepat saat melewati tengah malam UTC dan tidak memuat data anggota',()=>{
+ const event={...seed().events[2],name:'Tour, Banten; '+ '🚗'.repeat(50),registered:true,passengers:3,place:'Anyer\r\nLokasi'}
+ const text=eventCalendar(event,new Date('2026-12-27T12:00:00Z'))
+ assert.match(text,/DTSTART:20270109T233000Z/)
+ assert.match(text,/DTSTAMP:20261227T120000Z/)
+ assert.match(text,/LOCATION:Anyer\\nLokasi/)
+ assert.ok(text.includes('Tour\\, Banten\\;'))
+ assert.doesNotMatch(text,/registered|passengers|�/)
+ assert.ok(text.split('\r\n').every(line=>Buffer.byteLength(line)<=75))
+ assert.ok(text.endsWith('END:VCALENDAR\r\n'))
+ assert.equal(eventTime({...event,time:'25:30'}),null)
+ assert.equal(eventTime({...event,date:'2027-02-30'}),null)
+})

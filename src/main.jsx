@@ -6,13 +6,14 @@ import './styles/tokens.css'
 import {Login,Profile} from './Access.jsx'
 import Navbar from './Navbar.jsx'
 import Media from './Media.jsx'
+import {readRoute} from './eventLinks.js'
 import {refreshPaths} from './portal.js'
 import Dashboard from './Dashboard.jsx'
 import Directory from './Directory.jsx'
 import Events from './Events.jsx'
-export function App({logout,expire,initialRole='member',initialPage='Beranda',initialData=null,initialDark}){
+export function App({logout,expire,initialRole='member',initialPage='Beranda',initialFocus='',initialData=null,initialDark}){
  const role=initialRole
- const [page,setPage]=useState(initialPage),[focus,setFocus]=useState('')
+ const [page,setPage]=useState(initialPage),[focus,setFocus]=useState(initialFocus)
  const [dark,theme]=useState(()=>initialDark??(readSetting('theme')==='dark'))
  const [data,setData]=useState(initialData),[error,fail]=useState(''),[busy,wait]=useState(false),[retry,reload]=useState(0)
  const go=(p,id='')=>{setPage(p);setFocus(id);window.scrollTo(0,0)}
@@ -60,19 +61,22 @@ function Site(){
  const [route,navigate]=useState(location.hash)
  useEffect(()=>{
   const change=()=>{
-   if(!['#portal','#acara'].includes(location.hash))enter(null)
+   if(!readRoute(location.hash).portal)enter(null)
    navigate(location.hash)
   }
   window.addEventListener('hashchange',change)
   return ()=>window.removeEventListener('hashchange',change)
  },[])
  useEffect(()=>{
-  const target=document.getElementById(route.slice(1))
+  const target=document.getElementById(route.startsWith('#agenda/')?'agenda':route.slice(1))
   if(target)target.scrollIntoView()
   else window.scrollTo(0,0)
  },[route,session])
- return route==='#portal'||route==='#acara'
-  ? online ? <OnlinePortal key={route} App={App} initialPage={route==='#acara'?'Acara':'Beranda'}/> : session===null ? <Login enter={enter}/> : <App logout={()=>enter(null)} initialRole={session} key={route} initialPage={route==='#acara'?'Acara':'Beranda'}/>
-  : <PublicHome/>
+ const {portal,events,id}=readRoute(route)
+ const initial={initialPage:events?'Acara':'Beranda',initialFocus:id}
+ if(!portal)return <PublicHome selectedEvent={id}/>
+ if(online)return <OnlinePortal key={route} App={App} {...initial}/>
+ if(session===null)return <Login enter={enter}/>
+ return <App logout={()=>enter(null)} initialRole={session} key={route} {...initial}/>
 }
 if(typeof document!=='undefined')createRoot(document.getElementById('root')).render(<Site/>)

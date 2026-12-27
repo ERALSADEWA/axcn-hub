@@ -74,7 +74,7 @@ export function Profile({me,role,events,go,logout}){
    <button className="link" onClick={logout}>{online?'Keluar dari akun':'Keluar dari demo'}</button>
   </article>
   <article><h2>Acara saya</h2>
-   {joined.length?joined.map(e=><p key={e.id}><b>{e.name}</b><small>{e.place} · {e.time} WIB</small></p>):<p>Belum ada acara yang kamu ikuti.</p>}
+   {joined.length?joined.map(e=><button className="joined-event" key={e.id} onClick={()=>go('Acara',e.id)}><b>{e.name} ↗</b><small>{new Date(e.date+'T12:00:00').toLocaleDateString('id-ID',{dateStyle:'long'})} · {e.place} · {e.time} WIB</small></button>):<p>Belum ada acara yang kamu ikuti.</p>}
    <button className="primary" onClick={()=>go('Acara')}>Lihat agenda →</button>
   </article>
  </div>

@@ -3,7 +3,7 @@ import React,{useEffect,useState} from 'react'
 import {account,api,uploadPhoto,changePassword} from './online.js'
 import {ArchiveCover,EntryHeader} from './Brand.jsx'
 
-export function OnlinePortal({App,initialPage}){
+export function OnlinePortal({App,initialPage,initialFocus}){
  const [visible,reveal]=useState(false)
  const [session,setSession]=useState(null)
  const [busy,setBusy]=useState(true)
@@ -33,7 +33,7 @@ export function OnlinePortal({App,initialPage}){
   reveal(false)
   setError('')
  }
- if(session)return <App initialRole={session.role} initialPage={initialPage} logout={logout} expire={()=>{reveal(false);setSession(null);setError('Sesi berakhir. Masuk kembali.')}}/>
+ if(session)return <App initialRole={session.role} initialPage={initialPage} initialFocus={initialFocus} logout={logout} expire={()=>{reveal(false);setSession(null);setError('Sesi berakhir. Masuk kembali.')}}/>
  return <main className="app access"><EntryHeader/><div className="entry">
    <ArchiveCover/>
   <div className="entry-body">

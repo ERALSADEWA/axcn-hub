@@ -1,3 +1,5 @@
+import EventTools from './EventTools.jsx'
+import {eventHash} from './eventLinks.js'
 import {Brand} from './Brand.jsx'
 import {getMedia,galleryItems} from './media.js'
 import React, {useState, useRef, useEffect} from 'react'
@@ -104,7 +106,7 @@ function Anniversary({photos}){
  </section>
 }
 
-export default function PublicHome({album:source=published}) {
+export default function PublicHome({album:source=published,selectedEvent=''}) {
   const [missing,hide]=useState([])
   const album=Object.fromEntries(Object.entries(source).filter(([,url])=>!missing.includes(url)))
   function imageError(e){
@@ -124,6 +126,7 @@ export default function PublicHome({album:source=published}) {
     }).catch(()=>{if(active)setFailed(true)})
     return ()=>{active=false}
   },[retry])
+  const selected=events?.find(e=>e.id===selectedEvent)
   const approved=online?[]:galleryItems(getMedia())
   const featured=approved.find(i=>i.featured)
   const anniversary=milestones.slice(1).map(([id,title],i)=>[title,album[id],i+1]).filter(([,url])=>url).reverse()
@@ -177,8 +180,16 @@ export default function PublicHome({album:source=published}) {
     <section className="ax-width ax-section" id="agenda">
       <small>03 / Agenda simulasi</small><h2>Bertemu di Banten</h2>
       <p>Kopdar regional wajib untuk anggota. Kopsan bersifat opsional. Jadwal di bawah ini hanya untuk mencoba portal.</p>
+      {selected&&<div className="shared-event" key={selected.id}>
+       <small>Acara pilihan · Simulasi</small>
+       <h3>{selected.name}</h3>
+       <p>{dateFormat.format(new Date(selected.date+'T12:00:00'))} · {selected.time} WIB · {selected.place}</p>
+       <a className="ax-action" href={eventHash(selected.id,true)}>Buka di portal ↗</a>
+       <EventTools event={selected}/>
+      </div>}
+      {selectedEvent&&events&&!selected&&<p role="status">Acara yang dituju tidak tersedia. Pilih agenda lainnya.</p>}
       {failed?<p>Agenda belum tersedia. <button onClick={()=>setRetry(n=>n+1)}>Coba lagi</button></p>
-       :!events?<p>Memuat agenda…</p>:events.length===0?<p>Belum ada agenda.</p>:events.map(event=><a className="ax-event" key={event.id} href="#acara">
+       :!events?<p>Memuat agenda…</p>:events.length===0?<p>Belum ada agenda.</p>:events.map(event=><a className="ax-event" key={event.id} href={eventHash(event.id,true)}>
         <time dateTime={event.date}>{dateFormat.format(new Date(event.date+'T12:00:00'))}</time>
         <strong>{event.name}</strong><span>{event.place} · {event.time} WIB</span><b>↗</b>
       </a>)}

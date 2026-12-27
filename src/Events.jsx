@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import EventTools from './EventTools.jsx'
 import DateBlock from './DateBlock.jsx'
 import {upcoming} from './portal.js'
 
@@ -12,6 +13,7 @@ export default function Events({events,focus,save,me,logout}){
   <div className="feed-filter" role="group" aria-label="Filter acara">
    {tabs.map(t=><button key={t} aria-pressed={view===t} onClick={()=>choose(t)}>{t}</button>)}
   </div>
+  {focus&&!events.some(e=>e.id===focus)&&<p role="status">Acara yang dituju tidak tersedia. Pilih agenda lainnya.</p>}
   {!shown.length&&<p className="panel">Belum ada acara pada pilihan ini.</p>}
   {shown.sort((a,b)=>Number(b.id===focus)-Number(a.id===focus)).map(e=><article key={e.id} className={e.id===focus?'event-focus':''}>
    <div className="row"><DateBlock event={e}/><div><h2>{e.name}</h2><small>{e.place} · {e.time} WIB</small></div></div>
@@ -26,6 +28,7 @@ export default function Events({events,focus,save,me,logout}){
      <button className="primary">{e.required?'Konfirmasi hadir':'Daftar'}</button>
     </form>}
    </>}
+   <EventTools event={e}/>
   </article>)}
  </>
 }

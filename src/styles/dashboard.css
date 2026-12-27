@@ -78,3 +78,15 @@
  .app .bar nav{padding-bottom:env(safe-area-inset-bottom)}
  .app{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
 }
+.event-tools{margin-top:16px;padding-top:10px;border-top:1px solid var(--line,#444)}
+.event-tools>div{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
+.event-tools button{color:var(--red);padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+.event-tools input{display:block;width:100%;margin-top:6px}
+.event-tools label,.event-tools small{overflow-wrap:anywhere}
+.joined-event{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 0;border-top:1px solid var(--line);border-radius:0}
+.shared-event{border-left:4px solid var(--red);background:#1c1c1e;padding:18px 20px;margin-bottom:22px;overflow-wrap:anywhere}
+.shared-event h3{font-size:24px;line-height:1.2;margin-top:8px}
+.shared-event .event-tools button{color:#ffad9e}
+.shared-event input{background:#111;color:white;border:1px solid #666}
+.ax-site .event-tools small{font-size:14px;line-height:1.5;letter-spacing:0;text-transform:none}
+.ax-site .event-tools small:before{display:none}

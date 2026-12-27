@@ -16,6 +16,12 @@ Beranda menampilkan identitas AXCN, tiga wilayah, sejarah, galeri dan agenda sim
 - Jika folder privat `.demo/album/` tersedia, `node bundle.js` juga membuat `AXCN-Lokal.html` untuk ditinjau lewat Finder. File ini memuat foto anggota. Jangan bagikan atau unggah file tersebut.
 - Setelah mengubah tampilan, jalankan build dan buat ulang berkas mandiri sebelum menguji.
 
+## Berbagi agenda
+
+Di **Acara**, pilih **Salin tautan** untuk membagikan halaman publik satu acara. Penerima bisa membaca jadwal tanpa masuk. Tombol **Buka di portal** mempertahankan acara tersebut setelah login. Dari **Profil → Acara saya**, pilih judul untuk melihat rincian.
+
+**Unduh kalender** menghasilkan file .ics dengan waktu mulai WIB, tempat, nama acara simulasi dan tautan publik. Durasi belum tersedia. Unduhan tidak mendaftarkan kehadiran dan tidak menyertakan informasi peserta. Tautan dari demo merujuk ke Vercel, sehingga ID acara harus tersedia di kedua versi.
+
 ## Fitur
 
 Di beranda, Superadmin dapat membuka daftar anggota tanpa akun, Korwil melihat jumlah anggota wilayahnya, dan anggota dapat membuka daftar acara yang diikuti. Filter kabar menampilkan pengumuman atau tips. Kembali ke situs publik mengakhiri sesi demo.
