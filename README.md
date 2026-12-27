@@ -140,8 +140,16 @@ Simulasi hanya bertahan hingga halaman dimuat ulang. Foto dan keputusan tidak di
 
 ### Keamanan portal online · Sprint 4
 
-- Konfigurasi Vercel membatasi skrip dan CSS ke origin portal, melarang halaman dimuat dalam frame dan mempertahankan `no-store` untuk API. Pratinjau foto memakai URL blob dan Cloudinary. Pemutar YouTube belum diaktifkan.
+- Konfigurasi Vercel membatasi skrip dan CSS ke origin portal, melarang halaman dimuat dalam frame dan mempertahankan `no-store` untuk API. Pratinjau foto memakai URL blob dan Cloudinary. Pemutar video hanya diizinkan pada www.youtube-nocookie.com setelah pengguna memilih Pratinjau.
 - Portal anggota memakai logo asli dari `src/assets/banten.jpg` di header beranda publik, login dan dashboard. Dashboard menyediakan pencarian kabar, komentar dan filter agenda. Login tidak membuat akun baru.
 - GET members memerlukan sesi. GET unlinked-members hanya untuk admin. POST change-password di Profil meminta sandi saat ini lalu mengganti cookie dan mencabut sesi lama. Logout biasa menghapus cookie perangkat ini.
 - Portal mengirim `X-AXCN-Request: portal` untuk POST. Backend memeriksa header dan status sesi. Lihat `server/SECURITY.md` bagian Sprint 4 untuk pembaruan Opung tentang rotasi akun demo, Upstash, dan validasi file.
 - Integrasi album persisten, moderasi online dan pengelolaan agenda oleh pengurus masih menunggu kontrak API. Foto yang diunggah lewat Profil tidak otomatis diterbitkan.
+
+## Sprint 5 · Aplikasi dan alat pengurus
+
+- Pada Vercel, buka Profil atau bagian bawah situs publik lalu pilih **Pasang AXCN di perangkat**. Jika browser tidak menyediakan dialog pemasangan, ikuti petunjuk perangkat. Ikon dibuat dengan memberi ruang hitam di sekeliling logo asli Banten.
+- Saat tidak terhubung, halaman bantuan muncul setelah service worker terpasang. Portal tetap memerlukan internet. Cache aplikasi hanya memuat halaman bantuan, CSS untuk bantuan dan ikon. Finder mandiri tetap menjadi pilihan untuk simulasi tanpa internet.
+- Superadmin dapat membuka direktori berdasarkan wilayah dari ringkasan pengurus. Korwil melihat ringkasan wilayah sendiri. Jumlah dihitung dari daftar anggota, bukan jumlah akun login. Pemeriksaan izin tetap dilakukan oleh API.
+- Di Profil online, pilih foto, periksa hasil kompresi dan ukuran, lalu unggah atau batalkan. Menu Media simulasi juga memiliki pratinjau, pencarian dan tombol **Tinjau ulang** yang menarik foto dari galeri lokal. Pengelolaan album belum tersinkron ke server.
+- Pratinjau YouTube menerima tautan HTTPS video, Shorts dan siaran langsung. Pengguna dapat menghentikan pemutar atau membuka YouTube. Tidak ada pengunggahan otomatis, penyimpanan tautan atau publikasi. Beberapa video membatasi penyematan. Gunakan tautan eksternal apabila diperlukan.

@@ -33,6 +33,11 @@ export default defineConfig(({mode})=>({
       name:'axcn-online-entry',
       transformIndexHtml(html){
         return html.replace(/<!-- finder -->[\s\S]*?<!-- \/finder -->/,'')
+          .replace('</head>', `<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/axcn-192.png">
+<link rel="icon" href="/axcn-192.png">
+<meta name="theme-color" content="#090909">
+</head>`)
           .replace('<a href="./AXCN-Offline.html">Buka demo mandiri</a>','')
       }
     },

@@ -12,3 +12,11 @@ export function refreshPaths(path){
  if(path==='registrations')return ['events']
  return ['members','accounts']
 }
+
+export function areaSummary(members,areas,role,ownArea){
+ const scope=role==='admin'?areas:role==='korwil'?areas.filter(a=>a===ownArea):[]
+ return scope.map(area=>{
+  const group=members.filter(member=>member.area===area)
+  return {area,total:group.length,avanza:group.filter(m=>m.car==='Avanza').length,xenia:group.filter(m=>m.car==='Xenia').length}
+ })
+}

@@ -73,6 +73,7 @@ test('Render 38 kombinasi halaman, tema dan peran',async()=>{
  assert.equal(html.includes('class="app dark"'),initialDark)
  if(initialPage==="Beranda"){
   assert.ok(html.includes("Jenis kabar"))
+  assert.equal(html.includes('Ringkasan pengurus'),['admin','korwil'].includes(initialRole))
   assert.ok(html.includes({admin:"3 anggota tanpa akun",korwil:"2 anggota di wilayah saya",member:"0 acara saya",guest:"8 anggota"}[initialRole]))
  }
  if(initialPage==='Beranda')assert.equal(html.includes('Tulis kabar'),['admin','korwil'].includes(initialRole))

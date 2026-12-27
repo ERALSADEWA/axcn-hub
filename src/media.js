@@ -31,6 +31,10 @@ export function updateMedia(state,actor,action){
  }
  const item=state.items.find(i=>i.id===action.id)
  requireValue(item,'Foto tidak ditemukan.')
+ if(action.type==='review'){
+  requireValue(item.status==='approved','Hanya foto yang disetujui bisa ditinjau ulang.')
+  return {...state,items:state.items.map(i=>i===item?{...i,featured:false,status:'pending',note:''}:i)}
+ }
  if(action.type==='feature'){
   requireValue(item.status==='approved','Setujui foto terlebih dahulu.')
   return {...state,items:state.items.map(i=>({...i,featured:i.id===item.id&&!item.featured}))}

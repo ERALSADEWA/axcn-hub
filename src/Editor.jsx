@@ -1,7 +1,7 @@
 import React,{useState} from 'react'
 import {areas} from '../demo.js'
-export default function Editor({member,role,save,me}){
- const [open,setOpen]=useState(false)
+export default function Editor({member,role,save,me,initialOpen=false}){
+ const [open,setOpen]=useState(initialOpen)
  if(!['admin','korwil'].includes(role))return null
  return <><button className="link" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'Batal':member?'+ Tambah anggota':'+ Tulis kabar'}</button>
  {open&&<form className="panel editor" onSubmit={async e=>{e.preventDefault();if(await save(member?'members':'posts',Object.fromEntries(new FormData(e.currentTarget))))setOpen(false)}}>

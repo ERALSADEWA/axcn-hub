@@ -3,7 +3,10 @@ import {createRoot} from 'react-dom/client'
 import {OnlinePortal,PhotoUpload,PasswordPanel} from './OnlinePortal.jsx'
 import {online,request,readSetting,writeSetting} from './api.js'
 import './styles/tokens.css'
+import './styles/sprint5.css'
 import {Login,Profile} from './Access.jsx'
+import VideoPreview from './VideoPreview.jsx'
+import Install from './Install.jsx'
 import Navbar from './Navbar.jsx'
 import Media from './Media.jsx'
 import {readRoute} from './eventLinks.js'
@@ -16,7 +19,17 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
  const [page,setPage]=useState(initialPage),[focus,setFocus]=useState(initialFocus)
  const [dark,theme]=useState(()=>initialDark??(readSetting('theme')==='dark'))
  const [data,setData]=useState(initialData),[error,fail]=useState(''),[busy,wait]=useState(false),[retry,reload]=useState(0)
- const go=(p,id='')=>{setPage(p);setFocus(id);window.scrollTo(0,0)}
+ const [notice,tell]=useState('')
+ useEffect(()=>{
+  if(!notice)return
+  const timer=setTimeout(()=>tell(''),4000)
+  return ()=>clearTimeout(timer)
+ },[notice])
+ const go=(p,id='')=>{
+  setPage(p);setFocus(id)
+  window.scrollTo(0,0)
+  requestAnimationFrame(()=>document.getElementById('portal-content')?.focus({preventScroll:true}))
+ }
  async function load(){
   const [members,posts,events,profile]=await Promise.all(['members','posts','events','profile'].map(p=>request(role,p)))
   return {members,posts,events,profile,accounts:!online&&role==='admin'?await request(role,'accounts'):null}
@@ -32,6 +45,7 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
     const keys=refreshPaths(path).filter(k=>k!=='accounts'||(!online&&role==='admin'))
     const patch=await Promise.all(keys.map(async key=>[key,await request(role,key)]))
     setData(previous=>({...previous,...Object.fromEntries(patch)}))
+    tell(({registrations:'Pendaftaran tersimpan',members:'Anggota ditambahkan',posts:'Kabar diterbitkan',accounts:'Akun dibuat'})[path]||'')
    }catch(err){
     if(online&&err.status===401)expire()
     else fail('Sudah tersimpan. Muat ulang data untuk melihat perubahan.')
@@ -45,13 +59,13 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
   try{await logout()}catch{fail('Gagal keluar. Periksa koneksi dan coba keluar kembali.')}finally{wait(false)}
  }
  const ctx={role:online&&data?.profile?data.profile.role:data?.profile?.korwil?'korwil':role,save,guest:role==='guest',me:data?.profile}
- return <div className={dark?'app dark':'app'}><div inert={busy?true:undefined}><Navbar {...{page,go,role,dark}} logout={exit} toggle={()=>{theme(!dark);writeSetting('theme',dark?'light':'dark')}}/>
- <main className="wrap" key={role+page} aria-busy={busy}>
+ return <div className={dark?'app dark':'app'}><div inert={busy?true:undefined}><a className="skip" href="#portal-content" onClick={e=>{e.preventDefault();document.getElementById('portal-content')?.focus()}}>Lewati navigasi</a><Navbar {...{page,go,role,dark}} logout={exit} toggle={()=>{theme(!dark);writeSetting('theme',dark?'light':'dark')}}/>
+ <main className="wrap" id="portal-content" tabIndex={-1} key={role+page+focus} aria-busy={busy}>
  <div className="notice"><a href="#komunitas">← Situs publik</a> · {online?'Uji online · Data bersama · Keluar sebelum meninggalkan perangkat':'Prototipe AXCN · Data simulasi · Gunakan nama fiktif'}</div>
  {error&&<div role="alert">{error} <button onClick={()=>{fail('');reload(retry+1)}}>Muat ulang data</button></div>}
- {!data?!error&&<p role="status">Memuat data…</p>:page==='Beranda'?<Dashboard {...ctx} logout={exit} data={data} go={go}/>: page==='Media'&&!online&&ctx.me?<Media {...ctx}/>:page==='Anggota'?<Directory expire={expire} initialManage={focus==='accounts'} {...ctx} members={data.members} accounts={data.accounts}/>:page==='Acara'?<Events {...ctx} logout={exit} events={data.events} focus={focus}/>:<>
- <h1>Profil</h1><Profile {...ctx} events={data.events} go={go} logout={exit}/>{online&&ctx.me&&<div className="member-profile"><PasswordPanel expire={expire}/><PhotoUpload expire={expire}/></div>}</>}
- </main></div>{busy&&<div role="status" className="saving">Menyimpan…</div>}</div>
+ {!data?!error&&<div className="skeleton" role="status">Memuat data…<div/><div/><div/></div>:page==='Beranda'?<Dashboard {...ctx} logout={exit} data={data} go={go}/>: page==='Media'&&!online&&ctx.me?<Media {...ctx}/>:page==='Anggota'?<Directory expire={expire} initialManage={focus==='accounts'} initialArea={focus.startsWith('area:')?focus.slice(5):''} startAdd={focus==='new-member'} {...ctx} members={data.members} accounts={data.accounts}/>:page==='Acara'?<Events {...ctx} logout={exit} events={data.events} focus={focus}/>:<>
+ <h1>Profil</h1><Install/><Profile {...ctx} events={data.events} go={go} logout={exit}/>{online&&ctx.me&&<div className="member-profile"><PasswordPanel expire={expire}/><PhotoUpload expire={expire}/><VideoPreview/></div>}</>}
+ </main></div>{notice&&!busy&&!error&&<div role="status" className="toast">{notice}<button onClick={()=>tell('')} aria-label="Tutup pemberitahuan">×</button></div>}{busy&&<div role="status" className="saving">Menyimpan…</div>}</div>
 }
 
 import PublicHome from './PublicHome.jsx'

@@ -6,6 +6,7 @@ import {siteURL} from './album.js'
 import Avatar from './Avatar.jsx'
 import Editor from './Editor.jsx'
 import PostCard from './PostCard.jsx'
+import StaffOverview from './StaffOverview.jsx'
 import Schedule from './Schedule.jsx'
 import {roles} from './Navbar.jsx'
 import './styles/dashboard.css'
@@ -16,7 +17,7 @@ function Overview({data,role,go}){
  const pending=data.accounts?.filter(member=>!member.login).length
  const local=data.members.filter(member=>member.area===me?.area).length
  const action=role==='admin' ? [pending==null?'Kelola akun':pending+' anggota tanpa akun','Anggota','accounts']
-  :role==='korwil' ? [local+' anggota di wilayah saya','Anggota']
+  :role==='korwil' ? [local+' anggota di wilayah saya','Anggota','area:'+me.area]
   :me ? [joined+' acara saya','Profil']
   :online?['Lihat agenda','Acara']
   :[data.members.length+' anggota','Anggota']
@@ -43,6 +44,7 @@ export default function Dashboard({data,go,...ctx}){
  const posts=feedResults(data.posts,filter,query)
  return <>
   <Overview data={data} role={ctx.role} go={go}/>
+  <StaffOverview data={data} role={ctx.role} go={go}/>
   {hero&&<section className="hero"><div>
    <small>AGENDA TERDEKAT</small>
    <strong>{hero.required?'WAJIB UNTUK ANGGOTA':'AGENDA REGIONAL'}</strong>

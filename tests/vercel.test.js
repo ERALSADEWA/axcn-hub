@@ -12,6 +12,7 @@ test('Hanya build demo Vercel yang mengaktifkan data browser',async()=>{
   const files=result.output
   const html=files.find(file=>file.fileName==='index.html').source
   assert.equal(html.includes('window.AXCN_OFFLINE=true'),mode==='demo')
+  assert.equal(html.includes('rel="manifest"'),mode==='online')
   const photos=files.map(f=>f.fileName).filter(f=>f.startsWith('album/')).sort()
   if(mode!=='online')assert.deepEqual(photos,[])
   if(mode==='online'){
@@ -23,6 +24,7 @@ test('Hanya build demo Vercel yang mengaktifkan data browser',async()=>{
    assert.ok(!js.includes('x-demo-role'))
    assert.ok(!js.includes('demo-login'))
    assert.ok(js.includes('same-origin'))
+   assert.ok(js.includes('/sw.js'))
   }
   assert.ok(!files.some(file=>/AXCN-Lokal|\.demo\/|\.sqlite/.test(file.fileName)))
  }
@@ -42,6 +44,8 @@ test('Tab akun online hanya muncul untuk admin dan kedua rute tersedia melalui V
  for(const role of ['guest','member','korwil','admin']){
   const html=renderToStaticMarkup(createElement(App,{initialPage:'Anggota',initialRole:role,initialData:{members:[{name:'Nama Rahasia',car:'Avanza',area:'Serci'}],profile:role==='guest'?null:{role,area:'Serci'}}}))
   const profile=renderToStaticMarkup(createElement(App,{initialPage:'Profil',initialRole:role,initialData:{events:[],profile:role==='guest'?null:{name:'Raka',role,area:'Serci'}}}))
+  assert.equal(profile.includes('Pratinjau YouTube'),role!=='guest')
+  assert.ok(!profile.includes('<iframe'))
   assert.equal(profile.includes('Simpan sandi baru'),role!=='guest')
   assert.equal(html.includes('Nama Rahasia'),role!=='guest')
   assert.equal(html.includes('Kelola akun'),role==='admin')
@@ -60,6 +64,7 @@ test('Halaman Vercel membatasi sumber daya dan framing, API mempertahankan no-st
  const all=byPath('/(.*)')
  const policy=all['Content-Security-Policy'].split(';').map(d=>d.trim())
  for(const rule of ["default-src 'self'","script-src 'self'","style-src 'self'","connect-src 'self'","frame-ancestors 'none'","object-src 'none'","base-uri 'none'","form-action 'self'","img-src 'self' data: blob: https://res.cloudinary.com"])assert.ok(policy.includes(rule),rule)
+ assert.ok(policy.includes('frame-src https://www.youtube-nocookie.com'))
  assert.equal(all['X-Frame-Options'],'DENY')
  assert.equal(all['X-Content-Type-Options'],'nosniff')
  assert.equal(all['Referrer-Policy'],'strict-origin-when-cross-origin')

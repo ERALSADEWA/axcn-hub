@@ -1,6 +1,7 @@
 import React,{useState} from 'react'
 import {getMedia,submitMedia} from './media.js'
-import {preparePhoto} from './photo.js'
+import PhotoPicker from './PhotoPicker.jsx'
+import VideoPreview from './VideoPreview.jsx'
 import './styles/media.css'
 
 const labels={pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak'}
@@ -14,6 +15,8 @@ function dataURL(file){
 }
 export default function Media({me,role}){
  const [state,refresh]=useState(getMedia)
+ const [file,pick]=useState(null)
+ const [query,search]=useState('')
  const [tab,change]=useState('pending')
  const [album,filter]=useState('')
  const [busy,wait]=useState(false)
@@ -21,7 +24,7 @@ export default function Media({me,role}){
  const [error,fail]=useState('')
  const [reject,setReject]=useState(null)
  const admin=role==='admin'
- const items=state.items.filter(i=>(admin||i.owner===me.login)&&(!album||album===i.album))
+ const items=state.items.filter(i=>(admin||i.owner===me.login)&&(!album||album===i.album)&&[i.author,i.title,i.area].some(v=>v?.toLowerCase().includes(query.trim().toLowerCase())))
  const shown=items.filter(i=>i.status===tab)
  function commit(action,notice){
   fail('');notify('')
@@ -33,13 +36,14 @@ export default function Media({me,role}){
  }
  async function upload(e){
   e.preventDefault()
+  if(!file||busy)return
   const form=e.currentTarget
   const fields=new FormData(form)
   wait(true);fail('');notify('')
   try{
-   const src=await dataURL(await preparePhoto(fields.get('image')))
+   const src=await dataURL(file)
    if(commit({type:'submit',src,title:fields.get('title'),album:fields.get('album')},'Foto menunggu persetujuan Superadmin.')){
-    form.reset();change('pending');filter('')
+    form.reset();pick(null);change('pending');filter('');search('')
    }
   }catch(e){fail(e.message)}finally{wait(false)}
  }
@@ -53,8 +57,8 @@ export default function Media({me,role}){
      <h2>Ajukan foto</h2>
      <label>Album<select name="album">{options}</select></label>
      <label>Judul foto<input name="title" placeholder="Contoh: Kopdar akhir tahun" maxLength={80} required/></label>
-     <label>JPEG, PNG atau WebP hingga 16 MB<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required/></label>
-     <button className="primary" disabled={busy}>{busy?'Mengolah…':'Kirim untuk ditinjau'}</button>
+     <PhotoPicker busy={busy} file={file} onFile={pick}/>
+     <button className="primary" disabled={busy||!file}>{busy?'Mengolah…':'Kirim untuk ditinjau'}</button>
     </form>
     {admin&&<form className="panel" onSubmit={e=>{
      e.preventDefault()
@@ -66,9 +70,11 @@ export default function Media({me,role}){
    <div>
     {error&&<div role="alert">{error}</div>}
     {message&&<p role="status">{message}</p>}
+    <label>Cari di media<input type="search" value={query} placeholder="Judul, pengirim, atau wilayah" onChange={e=>search(e.target.value)}/></label>
     <select aria-label="Filter album" value={album} onChange={e=>filter(e.target.value)}><option value="">Semua album</option>{options}</select>
     <div className="feed-filter">{Object.entries(labels).map(([id,label])=>
      <button key={id} aria-pressed={tab===id} onClick={()=>{change(id);setReject(null);fail('');notify('')}}>{label} ({items.filter(i=>i.status===id).length})</button>)}</div>
+    {(query||album)&&<button className="link" onClick={()=>{search('');filter('')}}>Hapus filter media</button>}
     {!shown.length&&<p className="panel">Belum ada foto di bagian ini.</p>}
     <div className="media-grid">{shown.map(i=><article key={i.id}>
      <img src={i.src} alt={i.title}/><h3>{i.title}</h3>
@@ -82,8 +88,10 @@ export default function Media({me,role}){
       <button className="primary" onClick={()=>commit({type:'approved',id:i.id},'Foto masuk galeri di tab ini.')}>Setujui</button>
       <button className="link" onClick={()=>setReject(i.id)}>Tolak</button></>)}
      {admin&&tab==='approved'&&<button className="link" onClick={()=>commit({type:'feature',id:i.id},'Pilihan beranda diperbarui.')}>{i.featured?'Lepas dari beranda':'Jadikan foto utama'}</button>}
+     {admin&&tab==='approved'&&<button className="link" onClick={()=>{if(commit({type:'review',id:i.id},'Foto ditarik dari galeri untuk ditinjau kembali.'))change('pending')}}>Tinjau ulang</button>}
     </article>)}</div>
    </div>
   </div>
+  <VideoPreview/>
  </section>
 }

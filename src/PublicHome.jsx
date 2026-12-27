@@ -1,3 +1,4 @@
+import Install from './Install.jsx'
 import EventTools from './EventTools.jsx'
 import {eventHash} from './eventLinks.js'
 import {Brand} from './Brand.jsx'
@@ -53,7 +54,7 @@ function Gallery({items}) {
     <div role="status" className="ax-count">{category} · {visible.length} foto</div>
     <div className="ax-grid">{visible.map(([name,url],i)=>
       <button key={i} onClick={()=>{select(i);dialog.current.showModal()}}>
-        <img src={url} loading="lazy" alt=""/><span>{name} <b aria-hidden="true">↗</b></span>
+        <img src={url} loading="lazy" decoding="async" alt=""/><span>{name} <b aria-hidden="true">↗</b></span>
       </button>)}</div>
     <dialog aria-label="Pratinjau galeri" {...swipe} ref={dialog} onKeyDown={e=>{
       if(e.key==='ArrowLeft')step(-1)
@@ -94,7 +95,7 @@ function Anniversary({photos}){
    </button>
    {photos.length>1&&<div className="ax-film">{photos.map(([name,url,n],i)=>
     <button key={i} aria-label={n?'Anniversary ke-'+n:name} aria-pressed={i===selected} onClick={()=>setSelected(i)}>
-     <img alt="" src={url}/><span>{n?'0'+n:'★'}</span>
+     <img alt="" fetchPriority="low" decoding="async" src={url}/><span>{n?'0'+n:'★'}</span>
     </button>)}</div>}
   </div>
   {controls}
@@ -194,6 +195,7 @@ export default function PublicHome({album:source=published,selectedEvent=''}) {
         <strong>{event.name}</strong><span>{event.place} · {event.time} WIB</span><b>↗</b>
       </a>)}
     </section>
+    {online&&<div className="ax-width"><Install/></div>}
     <footer className="ax-width ax-line"><strong>AXCN Banten · Prototipe</strong><a href="#komunitas">Ke atas ↑</a></footer>
   </div>
 }

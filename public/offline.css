@@ -1,0 +1,5 @@
+body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#000;color:white;font:17px/1.6 system-ui,sans-serif}
+main{max-width:25rem;padding:24px}
+h1{line-height:1.15}
+p{color:#c1c1c1}
+a{display:inline-block;padding:12px 22px;border-radius:8px;color:white;background:#bd241e;font-weight:700;text-decoration:none}

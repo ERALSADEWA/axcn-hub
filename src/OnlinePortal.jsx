@@ -1,4 +1,4 @@
-import {preparePhoto} from './photo.js'
+import PhotoPicker from './PhotoPicker.jsx'
 import React,{useEffect,useState} from 'react'
 import {account,api,uploadPhoto,changePassword} from './online.js'
 import {ArchiveCover,EntryHeader} from './Brand.jsx'
@@ -56,29 +56,28 @@ export function OnlinePortal({App,initialPage,initialFocus}){
 export function PhotoUpload({expire}){
  const [busy,setBusy]=useState(false)
  const [url,setUrl]=useState('')
- const [summary,describe]=useState('')
- const [error,setError]=useState('')
+ const [file,pick]=useState(null)
+ const [error,fail]=useState('')
  async function upload(event){
   event.preventDefault()
+  if(!file||busy)return
   const form=event.currentTarget
-  setBusy(true);setError('');setUrl('');describe('Mengolah foto…')
+  setBusy(true);fail('');setUrl('')
   try{
-   const original=form.elements.image.files[0]
-   const photo=await preparePhoto(original)
-   describe('Mengunggah foto…')
-   setUrl(await uploadPhoto(photo))
-   describe(Math.ceil(original.size/1024)+' KB → '+Math.ceil(photo.size/1024)+' KB · '+photo.type.split('/')[1].toUpperCase())
+   setUrl(await uploadPhoto(file))
    form.reset()
-  }catch(e){if(e.status===401)expire();else setError(e.message)}
+   pick(null)
+  }catch(e){if(e.status===401)expire();else fail(e.message)}
   finally{setBusy(false)}
  }
  return <article><h2>Unggah foto uji</h2>
-  <p>Gambar tersimpan di Cloudinary dan dapat dibuka melalui tautan. Gunakan gambar contoh tanpa data pribadi.</p>
-  <form onSubmit={upload}><label>JPEG, PNG atau WebP hingga 16 MB. Hasil kompresi maksimal 4 MB.
-   <input disabled={busy} required type="file" name="image" accept="image/jpeg,image/png,image/webp"/></label>
-   <button className="primary" disabled={busy}>{busy?summary:'Unggah foto'}</button></form>
+  <p>Foto disimpan di Cloudinary dan bisa dibuka lewat tautan. Gunakan gambar contoh tanpa data pribadi.</p>
+  <form onSubmit={upload}>
+   <PhotoPicker busy={busy} file={file} onFile={f=>{pick(f);fail('');setUrl('')}}/>
+   <button className="primary" disabled={!file||busy}>{busy?'Mengunggah…':'Unggah foto'}</button>
+  </form>
   {error&&<p role="alert">{error}</p>}
-  {url&&<p role="status">Foto tersimpan. {summary} · <a href={url} target="_blank" rel="noreferrer">Buka foto</a></p>}
+  {url&&<p role="status">Foto tersimpan. <a href={url} target="_blank" rel="noreferrer">Buka foto</a></p>}
  </article>
 }
 
