@@ -4,7 +4,7 @@ AXCN Banten Hub membantu anggota Avanza Xenia Community Nusantara Regional Bante
 
 **Prototipe untuk Tugas 3 FrontendLab ITTS.** Semua data anggota dan agenda merupakan simulasi. Jangan masukkan data pribadi.
 
-[Demo AXCN Banten Hub](https://eralsadewa.github.io/axcn-hub/)
+[Beranda dan galeri AXCN Banten](https://axcn-banten-web.vercel.app/) · [Demo GitHub Pages](https://eralsadewa.github.io/axcn-hub/)
 
 ![Beranda AXCN Banten Hub dengan tombol konfirmasi Kopdar Regional Banten, kabar komunitas, dan agenda](https://raw.githubusercontent.com/ERALSADEWA/axcn-hub/main/preview.jpg)
 
@@ -12,7 +12,7 @@ AXCN Banten Hub membantu anggota Avanza Xenia Community Nusantara Regional Bante
 
 Beranda menampilkan identitas AXCN, tiga wilayah, sejarah, galeri dan agenda simulasi. Pilih **Portal anggota** untuk membuka tampilan pada tangkapan layar di atas. Pilih **Situs publik** untuk kembali.
 
-- Finder, Wi-Fi dan GitHub Pages memakai versi publik berisi logo komunitas.
+- GitHub Pages memuat gambar publik dari Vercel saat terhubung. Finder mandiri dan Wi-Fi tetap dapat dibuka tanpa jaringan. Pilih AXCN-Lokal.html di Mac Eral untuk melihat foto tanpa internet.
 - Jika folder privat `.demo/album/` tersedia, `node bundle.js` juga membuat `AXCN-Lokal.html` untuk ditinjau lewat Finder. File ini memuat foto anggota. Jangan bagikan atau unggah file tersebut.
 - Setelah mengubah tampilan, jalankan build dan buat ulang berkas mandiri sebelum menguji.
 
@@ -116,15 +116,13 @@ GitHub Pages, Finder dan launcher Wi-Fi memakai penyimpanan browser masing-masin
 
 ## Mode uji Vercel
 
-Konfigurasi Vercel menjalankan `npm run build -- --mode demo` dan menyajikan `dist/`. Portal memakai data fiktif per browser sehingga bisa diuji sebelum API tersedia. Perubahan tidak tersinkron antarperangkat. Gunakan `npm run dev` untuk pengujian SQLite lokal.
+Vercel menjalankan `npm run build -- --mode online` dan menyajikan `dist/`. Portal memakai cookie sesi dan meneruskan permintaan `/api` ke backend melalui rewrite. Gunakan hanya akun dan data uji. Mode lokal `npm run dev` tetap memakai SQLite.
 
-Saat API siap, uji di cabang integrasi dengan mengganti perintah build di `vercel.json` menjadi `npm run build`. Hubungkan sesi pengguna, hapus pemilihan peran demo dan header simulasi dari alur online, lalu uji pembatasan akses sebelum rilis.
+## Arsip foto Sprint 3
 
-## Foto anniversary
+Beranda membuka anniversary keempat. Ketuk foto untuk memperbesar atau geser untuk berganti perayaan. Bagian Sejarah menampilkan foto Deklarasi beserta empat ulang tahun. Galeri mengelompokkan 13 dokumentasi kegiatan dan tiga gambar identitas. Pilih album untuk menelusuri foto dengan tombol panah atau usapan di layar sentuh.
 
-Beranda menampilkan perayaan keempat lebih dulu, diikuti tiga perayaan sebelumnya. Pengunjung dapat memilih foto, menggeser layar atau memperbesar gambar. Jika foto tidak disertakan, beranda menggunakan emblem Banten.
-
-Hanya salinan rilis Vercel yang memuat empat foto pilihan di `src/anniversary/`. File ini tidak disimpan di Git. Foto yang ditayangkan di website dapat diakses publik. GitHub Pages tetap menggunakan emblem.
+Arsip rilis 27 Desember 2026 menggunakan berkas yang disetujui dalam `src/album.js`. Pemeriksaan di `src/album-release.js` memastikan isi file sesuai. Sumber foto ada di `.demo/album/` pada Mac Eral atau `src/anniversary/` pada salinan rilis. Keduanya di luar Git. Saat build online, foto terpilih menjadi aset publik di `/album/`. Jangan mengunggah folder album secara keseluruhan. Build Vercel memerlukan arsip. Pada clone tanpa foto, gunakan demo mandiri atau minta pengelola menyiapkan aset rilis.
 
 Unggahan dari Profil terpisah dari foto beranda. API menerima gambar JPEG, PNG dan WebP hingga 4 MB. Cloudinary menyimpan gambar dan tabel D1 `images` menyimpan ID gambar, ID akun pemilik dan URL. Unggah video dan publikasi otomatis ke galeri belum tersedia.
 

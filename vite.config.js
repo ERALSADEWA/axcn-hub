@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import { join } from 'node:path'
+import {publicAlbum} from './src/album-release.js'
 import { openDemo } from './local-api.js'
 
 function configure(server) {
@@ -11,6 +12,23 @@ function configure(server) {
 export default defineConfig(({mode})=>({
   server: {fs: {deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.demo/**', '**/AXCN-Lokal.html']}},
   plugins: [
+    {
+      name:'axcn-public-album',
+      configureServer(server){
+        const photos=publicAlbum(server.config.root)
+        server.middlewares.use((req,res,next)=>{
+          const file=photos.get(req.url?.split('?')[0].slice(1))
+          if(!file)return next()
+          res.setHeader('Content-Type','image/jpeg')
+          res.end(file)
+        })
+      },
+      generateBundle(){
+        if(mode!=='online'||this.environment.config.build.ssr)return
+        const files=publicAlbum(this.environment.config.root,process.env.VERCEL==='1')
+        for(const [fileName,source] of files)this.emitFile({type:'asset',fileName,source})
+      }
+    },
     mode === 'online' && {
       name:'axcn-online-entry',
       transformIndexHtml(html){

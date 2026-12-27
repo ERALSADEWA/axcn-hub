@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {build} from 'vite'
-import {readFileSync} from 'node:fs'
+import {readFileSync,existsSync} from 'node:fs'
+import {albumURLs,publicIds} from '../src/album.js'
 
 test('Hanya build demo Vercel yang mengaktifkan data browser',async()=>{
  const config=JSON.parse(readFileSync('vercel.json','utf8'))
@@ -11,7 +12,12 @@ test('Hanya build demo Vercel yang mengaktifkan data browser',async()=>{
   const files=result.output
   const html=files.find(file=>file.fileName==='index.html').source
   assert.equal(html.includes('window.AXCN_OFFLINE=true'),mode==='demo')
+  const photos=files.map(f=>f.fileName).filter(f=>f.startsWith('album/')).sort()
+  if(mode!=='online')assert.deepEqual(photos,[])
   if(mode==='online'){
+   if(existsSync('.demo/album')||existsSync('src/anniversary')){
+    assert.deepEqual(photos,publicIds.map(id=>'album/'+id+'.jpg').sort())
+   }
    assert.doesNotMatch(html,/<script(?![^>]* src=)|<style| style=|location\.replace|AXCN-Offline/)
    const js=files.filter(f=>f.type==='chunk').map(f=>f.code).join('')
    assert.ok(!js.includes('x-demo-role'))
@@ -25,7 +31,14 @@ test('Hanya build demo Vercel yang mengaktifkan data browser',async()=>{
 test('Tab akun online hanya muncul untuk admin dan kedua rute tersedia melalui Vercel',async()=>{
  const {createElement}=await import('react')
  const {renderToStaticMarkup}=await import('react-dom/server')
- const {App}=await importAfterBuild()
+ const {App,PublicHome}=await importAfterBuild()
+ const home=renderToStaticMarkup(createElement(PublicHome))
+ assert.match(home,/class="ax-feature"[^>]*><img src="\/album\/321.jpg"/)
+ assert.match(home,/class="ax-enlarge"[^>]*><img src="\/album\/28.jpg"/)
+ assert.equal(new Set(publicIds).size,13)
+ for(const url of Object.values(albumURLs()))assert.ok(home.includes('src="'+url+'"'))
+ assert.match(home,/16 foto/)
+ assert.doesNotMatch(home,/Ilustrasi logo|private-photo/)
  for(const role of ['guest','member','korwil','admin']){
   const html=renderToStaticMarkup(createElement(App,{initialPage:'Anggota',initialRole:role,initialData:{members:[{name:'Nama Rahasia',car:'Avanza',area:'Serci'}],profile:role==='guest'?null:{role,area:'Serci'}}}))
   assert.equal(html.includes('Nama Rahasia'),role!=='guest')
