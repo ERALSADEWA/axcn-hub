@@ -3,9 +3,9 @@
 .entry-header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:80px}
 .entry-header a{display:flex;align-items:center;color:white;min-height:44px;font-size:14px;font-weight:600;text-decoration:none}
 .entry{width:min(530px,92%);margin:clamp(20px,6vh,72px) auto 0;border:1px solid #dedee1;border-radius:18px;background:white;box-shadow:0 10px 40px #13172409}
-.password-input{display:flex;align-items:center;position:relative;margin:-10px 0 18px}
-.password-input input{padding-right:115px}
-.password-input button{position:absolute;right:4px;color:var(--red);font-size:13px}
+.password-input{display:flex;align-items:stretch;margin:-10px 0 18px}
+.password-input input{border-radius:8px 0 0 8px;flex:1}
+.password-input button{border:1px solid var(--line);border-left:none;border-radius:0 8px 8px 0;color:var(--red);font-size:13px;width:105px}
 .member-profile>article{min-width:0}
 .member-profile a{color:var(--red)}
 .member-profile input[type=file]{max-width:100%;width:100%}
@@ -20,12 +20,15 @@
 .entry [role=alert]{margin-bottom:12px}
 .entry-options{display:flex;gap:8px;margin:10px 0}
 .entry-options button{flex:1;flex-direction:column;gap:2px;border:1px solid var(--line);padding:10px 5px}
-.entry .link{padding:0}
+.entry .link{width:100%;border:1px solid var(--line);padding:10px;margin-top:12px}
 .member-profile{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 .member-profile dl>div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:12px 0}
 .member-profile dt{color:var(--soft)}
 .member-profile dd{margin:0;font-weight:600}
-.account-list button{margin-left:auto;flex:none}
+.account-list .person button{margin-left:auto;flex:none}
+.account-list form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.account-list form :is(label,p){flex-basis:100%;min-width:0;margin:0 0 8px}
+.account-list form button{flex:1 1 auto}
 .account-list input{margin-bottom:12px}
 @media(max-width:740px){
  .member-profile{grid-template-columns:minmax(0,1fr);gap:0}
@@ -36,6 +39,12 @@
 }
 
 .entry-cover{display:none}
+@media(max-width:400px){
+ .entry-options{flex-direction:column}
+ .entry-options button{flex:auto;flex-direction:row;justify-content:space-between;padding:10px 14px;font-size:15px}
+ .account-list .person{flex-wrap:wrap}
+ .account-list .person button{width:100%;border:1px solid var(--line)}
+}
 @media(min-width:850px){
  .entry:has(.entry-cover){width:min(960px,92%);display:grid;grid-template-columns:44% 56%;overflow:hidden}
  .entry-cover{display:grid;align-items:center;background:#101010;position:relative;margin:0}

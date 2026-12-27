@@ -62,9 +62,9 @@ function Gallery({items}) {
     }}>
       <button onClick={()=>dialog.current.close()}>Tutup ×</button>
       <img src={src} alt={title}/>
-      <div className="ax-line"><button aria-label="Sebelumnya" onClick={()=>step(-1)}>←</button>
+      <div className="ax-line">{visible.length>1&&<button aria-label="Sebelumnya" onClick={()=>step(-1)}>←</button>}
         <span aria-live="polite">{title} · {index+1}/{visible.length}</span>
-        <button aria-label="Berikutnya" onClick={()=>step(1)}>→</button></div>
+        {visible.length>1&&<button aria-label="Berikutnya" onClick={()=>step(1)}>→</button>}</div>
     </dialog>
   </section>
 }
@@ -144,7 +144,7 @@ export default function PublicHome({album:source=published,selectedEvent=''}) {
       <a href="#komunitas"><Brand/></a>
       <div role="navigation" aria-label="Situs publik">{['Komunitas','Sejarah','Galeri','Agenda'].map(link=>
         <a key={link} href={'#'+link.toLowerCase()}>{link}</a>)}</div>
-      <a className="ax-action" href="#portal">Portal anggota ↗</a>
+      <a className="ax-action" href="#portal">Portal anggota</a>
     </header>
     <div className={anniversary.length?"ax-cover ax-special":"ax-cover"}>
       {anniversary.length?<Anniversary key={version} photos={anniversary}/>:
@@ -153,8 +153,10 @@ export default function PublicHome({album:source=published,selectedEvent=''}) {
         <small>Avanza Xenia Community Nusantara</small>
         <h1>Komunitas AXCN Banten</h1>
         <p>Anggota dari Kota Tangerang, Tangkab, dan Serci bertemu lewat kopdar, kopi santai, dan touring bersama keluarga.</p>
-        <a className="ax-action" href="#galeri">Jelajahi galeri ↓</a>
-        {!anniversary.length&&!online&&!isPages?<a href={siteURL}>Foto asli di Vercel ↗</a>:<a href="#agenda">Lihat agenda</a>}
+        <div className="ax-links">
+          <a className="ax-action" href="#galeri">Jelajahi galeri</a>
+          {!anniversary.length&&!online&&!isPages?<a href={siteURL}>Foto asli di Vercel ↗</a>:<a href="#agenda">Lihat agenda</a>}
+        </div>
       </div>
     </div>
     <div className="ax-areas"><div className="ax-width">{areas.map(area=><strong key={area}>{area}</strong>)}</div></div>

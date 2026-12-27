@@ -1,0 +1,88 @@
+// Jalankan setelah node bundle.js, dengan lokasi Playwright sebagai argumen opsional.
+const assert=require('node:assert/strict')
+const {resolve}=require('node:path')
+const {pathToFileURL}=require('node:url')
+const {chromium}=require(process.argv[2]?resolve(process.argv[2]):'playwright')
+
+async function inspect(page,stage){
+ const issues=await page.evaluate(()=>{
+  const issues=[]
+  if(document.documentElement.scrollWidth>innerWidth)issues.push('Halaman terlalu lebar')
+  const controls=[...document.querySelectorAll('button,a[href]')].filter(el=>el.offsetWidth&&!el.matches('.skip'))
+  for(const el of controls){
+   const rect=el.getBoundingClientRect()
+   const label=el.getAttribute('aria-label')||el.innerText||el.querySelector('img')?.alt
+   if(!label||rect.width<43.9||rect.height<43.9||rect.left< -1||rect.right>innerWidth+1||
+     el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)
+    issues.push([label,rect.x,rect.width,rect.height,el.scrollWidth,el.scrollHeight])
+   for(const other of controls){
+    if(other===el||other.parentElement!==el.parentElement)continue
+    const b=other.getBoundingClientRect()
+    if(Math.min(rect.right,b.right)-Math.max(rect.left,b.left)>1&&Math.min(rect.bottom,b.bottom)-Math.max(rect.top,b.top)>1)
+     issues.push([label,'menimpa',other.innerText])
+   }
+  }
+  for(const selector of ['.ax-links a','.ax-photo-caption button','.bar nav button','.post:first-of-type .actions button']){
+   const row=[...document.querySelectorAll(selector)].filter(el=>el.offsetWidth)
+   if(row.length<2)continue
+   if(row.some(el=>el.offsetTop!==row[0].offsetTop||el.offsetHeight!==row[0].offsetHeight))
+    issues.push([selector,'tidak sejajar'])
+  }
+  return issues
+ })
+ assert.deepEqual(issues,[],stage+' '+page.viewportSize().width+'px '+JSON.stringify(issues))
+}
+
+async function run(){
+ const browser=await chromium.launch()
+ try{
+  const page=await browser.newPage()
+  page.setDefaultTimeout(8000)
+  const button=name=>page.getByRole('button',{name,exact:typeof name==='string'})
+  const widths=[320,360,390,540,768,801,820,821,830,1024,1280]
+  async function sweep(stage){
+   for(const width of widths){
+    await page.setViewportSize({width,height:830})
+    await inspect(page,stage)
+   }
+   console.log(stage+' OK',widths.join(', '))
+  }
+  await page.goto(pathToFileURL('AXCN-Lokal.html').href)
+  await page.locator('.ax-feature').waitFor()
+  await sweep('Publik')
+  await page.locator('.ax-links a[href="#galeri"]').click()
+  await button('Deklarasi').click()
+  await page.locator('.ax-grid button').click()
+  await page.locator('dialog[open]').waitFor()
+  assert.equal(await page.locator('dialog[open] .ax-line button').count(),0)
+  await page.keyboard.press('Escape')
+  await page.locator('.ax-top .ax-action').click()
+  await button(/Superadmin AX-002/).waitFor()
+  await sweep('Login')
+  await button(/Superadmin AX-002/).click()
+  await page.locator('.post').first().waitFor()
+  await sweep('Beranda')
+  await button(/Tulis kabar/).click()
+  await page.locator('.editor').waitFor()
+  await sweep('Editor')
+  await button('Batal').click()
+  await page.locator('.post').first().getByRole('button',{name:/Komentar/}).click()
+  await page.getByRole('textbox',{name:'Komentar'}).waitFor()
+  await page.locator('.theme').click()
+  await sweep('Komentar, tema kedua')
+  await button('Acara').click()
+  await sweep('Acara')
+  await button('Anggota').click()
+  await sweep('Anggota')
+  await button('Kelola akun').click()
+  await sweep('Akun')
+  await button('Media').click()
+  await sweep('Media')
+  await button('Profil').click()
+  await sweep('Profil')
+  await page.locator('.notice a').focus()
+  await page.keyboard.press('Enter')
+  await page.locator('.ax-top').waitFor()
+ }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

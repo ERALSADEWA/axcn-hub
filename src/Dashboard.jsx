@@ -50,9 +50,12 @@ export default function Dashboard({data,go,...ctx}){
    <strong>{hero.required?'WAJIB UNTUK ANGGOTA':'AGENDA REGIONAL'}</strong>
    <h2>{hero.name}</h2>
    <p>{new Date(hero.date+'T12:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}<br/>{hero.place} · {hero.time} WIB</p>
-   {hero.registered?<p role="status">Sudah konfirmasi · Absensi di lokasi</p>:ctx.me&&hero.required&&!hero.extra&&
-    <button className="primary" onClick={()=>ctx.save('registrations',{id:hero.id})}>Konfirmasi hadir</button>}
-   <button className="details" onClick={()=>go('Acara',hero.id)}>Detail acara</button>
+   {hero.registered&&<p role="status">Sudah konfirmasi · Absensi di lokasi</p>}
+   <div className="hero-actions">
+    {!hero.registered&&ctx.me&&hero.required&&!hero.extra&&
+     <button className="primary" onClick={()=>ctx.save('registrations',{id:hero.id})}>Konfirmasi hadir</button>}
+    <button className="details" onClick={()=>go('Acara',hero.id)}>Detail acara</button>
+   </div>
   </div>{archivePhoto&&!imageFailed&&<figure><img src={archivePhoto} alt="Foto bersama anggota AXCN Banten" onError={()=>hideImage(true)}/><figcaption>Arsip AXCN Banten</figcaption></figure>}</section>}
   <div className="columns"><section>
    <div className="feed-title"><h2>Kabar komunitas</h2>
