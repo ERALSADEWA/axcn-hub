@@ -41,11 +41,13 @@ test('Tab akun online hanya muncul untuk admin dan kedua rute tersedia melalui V
  assert.doesNotMatch(home,/Ilustrasi logo|private-photo/)
  for(const role of ['guest','member','korwil','admin']){
   const html=renderToStaticMarkup(createElement(App,{initialPage:'Anggota',initialRole:role,initialData:{members:[{name:'Nama Rahasia',car:'Avanza',area:'Serci'}],profile:role==='guest'?null:{role,area:'Serci'}}}))
+  const profile=renderToStaticMarkup(createElement(App,{initialPage:'Profil',initialRole:role,initialData:{events:[],profile:role==='guest'?null:{name:'Raka',role,area:'Serci'}}}))
+  assert.equal(profile.includes('Simpan sandi baru'),role!=='guest')
   assert.equal(html.includes('Nama Rahasia'),role!=='guest')
   assert.equal(html.includes('Kelola akun'),role==='admin')
  }
  const route=JSON.parse(readFileSync('vercel.json','utf8')).rewrites[0].source
- for(const name of ['register','unlinked-members'])assert.ok(route.includes(name))
+ for(const name of ['register','unlinked-members','change-password'])assert.ok(route.includes(name))
  async function importAfterBuild(){
   await build({mode:'online',logLevel:'error',build:{ssr:'src/main.jsx',outDir:'dist/ssr-online'}})
   return import('../dist/ssr-online/main.js')

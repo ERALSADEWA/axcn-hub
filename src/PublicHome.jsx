@@ -1,3 +1,4 @@
+import {Brand} from './Brand.jsx'
 import {getMedia,galleryItems} from './media.js'
 import React, {useState, useRef, useEffect} from 'react'
 import {areas, seed} from '../demo.js'
@@ -135,18 +136,18 @@ export default function PublicHome({album:source=published}) {
   const historyDialog=useRef(null)
   const version=missing.length
   return <div className="ax-site" id="komunitas" onErrorCapture={imageError}>
-    <div className="ax-width ax-line ax-top">
-      <a href="#komunitas"><img src={banten} alt="AXCN Banten"/></a>
+    <header className="ax-width ax-line ax-top">
+      <a href="#komunitas"><Brand/></a>
       <div role="navigation" aria-label="Situs publik">{['Komunitas','Sejarah','Galeri','Agenda'].map(link=>
         <a key={link} href={'#'+link.toLowerCase()}>{link}</a>)}</div>
       <a className="ax-action" href="#portal">Portal anggota ↗</a>
-    </div>
+    </header>
     <div className={anniversary.length?"ax-cover ax-special":"ax-cover"}>
       {anniversary.length?<Anniversary key={version} photos={anniversary}/>:
       <img src={gold} alt="Emblem Banten dengan badak dan mercusuar"/>}
       <div className="ax-width">
         <small>Avanza Xenia Community Nusantara</small>
-        <h1>AXCN<br/><em>Banten</em></h1>
+        <h1>Komunitas AXCN Banten</h1>
         <p>Anggota dari Kota Tangerang, Tangkab, dan Serci bertemu lewat kopdar, kopi santai, dan touring bersama keluarga.</p>
         <a className="ax-action" href="#galeri">Jelajahi galeri ↓</a>
         {!anniversary.length&&!online&&!isPages?<a href={siteURL}>Foto asli di Vercel ↗</a>:<a href="#agenda">Lihat agenda</a>}

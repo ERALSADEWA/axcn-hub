@@ -61,7 +61,11 @@ test('Render 38 kombinasi halaman, tema dan peran',async()=>{
  const initialData=Object.fromEntries(['members','events','posts','profile'].map(k=>[k,handle(seed(),initialRole,"GET",k)]))
  for(const initialDark of [true,false])for(const initialPage of ['Beranda','Acara','Profil','Anggota',...(initialRole==='guest'?[]:['Media'])]){
  if(initialRole==="admin")initialData.accounts=handle(seed(),"admin","GET","accounts")
- const html=renderToStaticMarkup(React.createElement(App,{initialRole,initialData,initialPage,initialDark}))
+ // The fixture must remain bookable after the original demo dates.
+ const renderData={...initialData,events:initialData.events.map(e=>({...e,date:'2099'+e.date.slice(4)}))}
+ const html=renderToStaticMarkup(React.createElement(App,{initialRole,initialData:renderData,initialPage,initialDark}))
+ assert.match(html,/class="brand"[^>]*><img class="axcn-original" src="[^"]*banten[^"]*"/)
+ assert.doesNotMatch(html,/id="pass-login"|Simpan sandi baru/)
  assert.ok(html.includes('aria-current="page"'))
  assert.equal(html.includes('class="app dark"'),initialDark)
  if(initialPage==="Beranda"){

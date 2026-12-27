@@ -11,7 +11,9 @@ test('Finder mengarah ke file mandiri dan Vite tidak dialihkan',()=>{
  }
  const html=fs.readFileSync('AXCN-Offline.html','utf8')
  assert.doesNotMatch(html,/<script[^>]+src=|<link rel="stylesheet"|location\.replace\(/)
- assert.match(html,/data:image\/svg\+xml;base64/)
+ const logo=fs.readFileSync('src/assets/banten.jpg').toString('base64')
+ assert.ok(html.includes('data:image/jpeg;base64,'+logo))
+ assert.doesNotMatch(html,/coast\.svg/)
  assert.match(html,/window.AXCN_OFFLINE=true/)
 })
 test('Pendaftaran tanpa izin penyimpanan tidak membutuhkan jaringan',async()=>{

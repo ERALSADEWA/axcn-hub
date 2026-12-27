@@ -1,9 +1,15 @@
-.app.access{display:grid;place-items:center;padding:32px 5%;background:#111}
-.entry{width:min(920px,100%);display:grid;grid-template-columns:42% 58%;border-radius:20px;overflow:hidden;background:white;box-shadow:0 24px 90px #0008}
-.entry-brand{background:black;display:grid;place-items:center;position:relative}
-.entry-brand img{width:86%}
-.entry-brand a{position:absolute;top:24px;left:24px;color:#eee;text-decoration:none;padding:8px}
-.entry-body{padding:clamp(24px,4vw,52px);min-width:0}
+.app.access{background:#f3f3f4;padding:0 0 48px}
+.entry-header{background:black;border:0}
+.entry-header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:80px}
+.entry-header a{display:flex;align-items:center;color:white;min-height:44px;font-size:14px;font-weight:600;text-decoration:none}
+.entry{width:min(530px,92%);margin:clamp(20px,6vh,72px) auto 0;border:1px solid #dedee1;border-radius:18px;background:white;box-shadow:0 10px 40px #13172409}
+.password-input{display:flex;align-items:center;position:relative;margin:-10px 0 18px}
+.password-input input{padding-right:115px}
+.password-input button{position:absolute;right:4px;color:var(--red);font-size:13px}
+.member-profile>article{min-width:0}
+.member-profile a{color:var(--red)}
+.member-profile input[type=file]{max-width:100%;width:100%}
+.entry-body{padding:clamp(22px,4vw,40px);min-width:0}
 .entry-label,.account-list>small{color:var(--red);font-size:12px;font-weight:750;letter-spacing:1.6px}
 .entry h1{margin:12px 0}
 .entry p:not([role]){color:var(--soft)}
@@ -22,11 +28,18 @@
 .account-list button{margin-left:auto;flex:none}
 .account-list input{margin-bottom:12px}
 @media(max-width:740px){
- .app.access{padding:0;display:block;background:white}
- .entry,.member-profile{grid-template-columns:1fr;border-radius:0;box-shadow:none;gap:0}
- .entry-brand{height:116px}
- .entry-brand img{width:116px;justify-self:end;margin-right:24px}
- .entry-brand a{left:14px;top:38px}
- .entry-options button{font-size:13px}
- .entry-body{padding:24px 5%}
+ .member-profile{grid-template-columns:minmax(0,1fr);gap:0}
+ .entry-header .wrap{min-height:68px}
+ .entry-options button{font-size:13px;min-width:0}
+ .entry-body{padding:22px 5%}
+ .entry h1{font-size:30px}
+}
+
+.entry-cover{display:none}
+@media(min-width:850px){
+ .entry:has(.entry-cover){width:min(960px,92%);display:grid;grid-template-columns:44% 56%;overflow:hidden}
+ .entry-cover{display:grid;align-items:center;background:#101010;position:relative;margin:0}
+ .entry-cover img{display:block;width:100%;height:auto}
+ .entry-cover figcaption{position:absolute;bottom:12px;left:14px;background:#080808db;color:white;padding:6px 10px;font-size:13px;border-radius:5px}
+ .entry-body{align-self:center}
 }

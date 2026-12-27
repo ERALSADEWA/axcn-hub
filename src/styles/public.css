@@ -16,8 +16,6 @@
 .ax-site small,.ax-areas{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:750}
 .ax-site small{color:#ffab77}
 .ax-site small:before,.ax-areas strong:before{content:'';display:inline-block;width:6px;height:13px;background:var(--red);transform:skew(-20deg);margin-right:14px;vertical-align:-1px}
-.ax-site h1{font:italic 1000 clamp(72px,9.6vw,142px)/.86 "Arial Black",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.065em;margin:28px 0 24px}
-.ax-site em{color:var(--red)}
 .ax-site p{color:#c3c3c3;font-size:17px;line-height:1.65;max-width:62ch;margin:16px 0 28px}
 .ax-cover p{max-width:min(44%,450px)}
 .ax-cover a{margin-right:22px}
@@ -56,7 +54,6 @@
  .ax-cover>img,.ax-cover:after{width:100%;height:clamp(245px,68vw,380px)}
  .ax-cover:after{background:linear-gradient(0deg,#080808,transparent 28%)}
  .ax-cover .ax-width{padding:clamp(245px,68vw,380px) 0 40px}
- .ax-site h1{font-size:17vw;margin:18px 0}
  .ax-site small{font-size:10px;letter-spacing:1px}
  .ax-cover p{max-width:100%}
  .ax-site .ax-action{padding:11px 14px}
@@ -75,7 +72,6 @@
 .ax-special{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,58fr);gap:4%;align-items:center;padding:clamp(20px,2.5vw,40px) max(5%,(100% - 1240px)/2);background:radial-gradient(ellipse at top right,#321610,transparent 65%),#090909}
 .ax-special:after{display:none}
 .ax-special .ax-width{grid-area:1/1;width:auto;margin:0;padding:0}
-.ax-special h1{font-size:min(7.3vw,100px)}
 .ax-special p{max-width:36ch}
 .ax-celebration{grid-column:2;min-width:0}
 .ax-photo-layout{display:grid;grid-template-columns:minmax(0,1fr) 25%;gap:10px;height:clamp(380px,45vw,610px)}
@@ -95,15 +91,12 @@
 @media(max-width:800px){
  .ax-special{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding-block:12px 32px}
  .ax-special .ax-width{padding:0}
- .ax-special h1{display:flex;flex-wrap:wrap;gap:.08em .2em;font-size:11.5vw;max-width:none}
- .ax-special h1 br{display:none}
  .ax-special p{max-width:52ch}
  .ax-photo-layout{grid-template-columns:minmax(0,1fr);height:auto;gap:8px}
  .ax-feature{width:100%;height:min(116vw,56svh,540px);min-height:225px}
  .ax-film{grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none;gap:6px;height:clamp(54px,15vw,84px)}
  .ax-film span{bottom:2px;left:2px;padding:1px 4px;font-size:11px}
  .ax-photo-caption{padding-top:6px}
- .ax-special h1{margin-block:10px}
  .ax-special p{margin-block:10px 18px}
  .ax-photo-caption span{font-size:14px}
  .ax-photo-caption b{display:block;margin:0}
@@ -111,3 +104,5 @@
 .ax-count{margin:0 0 14px;color:#ccc;font-size:14px}
 .ax-history ol{line-height:2;padding-left:20px;margin:0 0 24px}
 @media(max-height:540px){.ax-site dialog img{height:55dvh}}
+.ax-site h1{font-size:clamp(40px,5vw,70px);font-weight:800;line-height:1.02;letter-spacing:-.045em;margin:20px 0;max-width:11ch}
+@media(max-width:800px){.ax-site h1{font-size:clamp(34px,8vw,52px);margin:12px 0;max-width:16ch}}

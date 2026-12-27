@@ -1,6 +1,6 @@
 import React,{useState} from 'react'
 import {online,request} from './api.js'
-import banten from './assets/banten.jpg'
+import {ArchiveCover,EntryHeader} from './Brand.jsx'
 import Avatar from './Avatar.jsx'
 import {roles} from './Navbar.jsx'
 import './styles/access.css'
@@ -19,9 +19,9 @@ export function Login({enter}){
   }catch(err){setError(err.message)}
   finally{setPending(false)}
  }
- return <main className="app access">
+ return <main className="app access"><EntryHeader/>
   <div className="entry">
-   <div className="entry-brand"><img src={banten} alt="AXCN Banten"/><a href="#komunitas">← Situs publik</a></div>
+   <ArchiveCover/>
    <div className="entry-body">
     <strong className="entry-label">PORTAL ANGGOTA · DEMO</strong>
     <h1>Masuk ke AXCN</h1>

@@ -101,7 +101,7 @@ Saat server Vite pertama kali berjalan, aplikasi membuat `.demo/axcn.sqlite` den
 | Endpoint | Fungsi |
 | --- | --- |
 | GET /api/profile | Profil akun aktif |
-| GET /api/members | Direktori publik |
+| GET /api/members | Direktori khusus pengguna yang masuk |
 | POST /api/members | Tambah anggota dengan `name`, `area`, `car` |
 | GET /api/posts dan POST /api/posts | Baca kabar atau terbitkan `title` dan `body` |
 | POST /api/likes dan POST /api/comments | Kirim `id` postingan beserta `like` atau `text` |
@@ -135,7 +135,7 @@ Simulasi hanya bertahan hingga halaman dimuat ulang. Foto dan keputusan tidak di
 ### Keamanan portal online · Sprint 4
 
 - Konfigurasi Vercel membatasi skrip dan CSS ke origin portal, melarang halaman dimuat dalam frame dan mempertahankan `no-store` untuk API. Pratinjau foto memakai URL blob dan Cloudinary. Pemutar YouTube belum diaktifkan.
-- Pengunjung portal online tidak memuat direktori. Endpoint `GET /api/members` di backend saat ini masih publik. Gunakan data fiktif sampai server mewajibkan autentikasi.
-- POST dari portal mengirim `X-AXCN-Request: portal`, termasuk unggahan multipart. Nilai ini bersifat publik. Backend perlu mewajibkannya pada permintaan berbasis cookie yang mengubah data, memeriksa Origin dan membatasi CORS sebelum perlindungan CSRF dapat dianggap aktif.
-- Form Superadmin menormalkan ID dan email serta membatasi sandi baru hingga 72 byte UTF-8. Server perlu menerapkan validasi yang sama dan menjamin keunikan ID dan email setelah normalisasi.
-- Integrasi yang masih menunggu backend mencakup daftar anggota tanpa akun khusus admin, perubahan sandi dan pencabutan sesi. Rute perubahan peran tidak diteruskan oleh frontend. Sebelum memakai data nyata, nonaktifkan akun demo produksi dan cabut sesi lama.
+- Portal anggota memakai logo asli dari `src/assets/banten.jpg` di header beranda publik, login dan dashboard. Dashboard menyediakan pencarian kabar, komentar dan filter agenda. Login tidak membuat akun baru.
+- GET members memerlukan sesi. GET unlinked-members hanya untuk admin. POST change-password di Profil meminta sandi saat ini lalu mengganti cookie dan mencabut sesi lama. Logout biasa menghapus cookie perangkat ini.
+- Portal mengirim `X-AXCN-Request: portal` untuk POST. Backend memeriksa header dan status sesi. Lihat `server/SECURITY.md` bagian Sprint 4 untuk pembaruan Opung tentang rotasi akun demo, Upstash, dan validasi file.
+- Integrasi album persisten, moderasi online dan pengelolaan agenda oleh pengurus masih menunggu kontrak API. Foto yang diunggah lewat Profil tidak otomatis diterbitkan.
