@@ -21,9 +21,9 @@ async function upstashPipeline(commands) {
   return res.json()
 }
 
-export function createRateLimiter({ windowMs, limit, keyPrefix, message }) {
+export function createRateLimiter({ windowMs, limit, keyPrefix, message, keyGenerator }) {
   if (!distributed) {
-    return rateLimit({ windowMs, limit, standardHeaders: true, legacyHeaders: false, message })
+    return rateLimit({ windowMs, limit, ...(keyGenerator?{keyGenerator}:{}), standardHeaders: true, legacyHeaders: false, message })
   }
 
   const windowSeconds = Math.ceil(windowMs / 1000)
@@ -31,7 +31,7 @@ export function createRateLimiter({ windowMs, limit, keyPrefix, message }) {
     try {
       // Jendela tetap (fixed window): kunci berbeda tiap windowMs, jadi
       // otomatis kedaluwarsa tanpa perlu dibersihkan manual.
-      const key = `rl:${keyPrefix}:${req.ip}:${Math.floor(Date.now() / windowMs)}`
+      const key = `rl:${keyPrefix}:${keyGenerator?keyGenerator(req):req.ip}:${Math.floor(Date.now() / windowMs)}`
       const results = await upstashPipeline([
         ['INCR', key],
         ['EXPIRE', key, windowSeconds],

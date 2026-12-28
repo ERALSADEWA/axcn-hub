@@ -1,6 +1,7 @@
 import React from 'react'
 
 const icons={
+ pin:'M20 10C20 15 12 22 12 22S4 15 4 10A8 8 0 1 1 20 10ZM15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10Z',
  cari:'M18 10.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0ZM16 16l5 5',
  kirim:'M21 3 10 14M21 3l-7 18-4-7-7-4Z',
  Media:'M3 4H21V20H3ZM3 16L9 10L15 16L18 13L21 16M16 8H17',

@@ -1,6 +1,6 @@
 // Koneksi melalui origin frontend. Hanya rute yang dipakai portal uji.
 const methods={
- profile:['GET'], 'unlinked-members':['GET'], register:['POST'], members:['GET','POST'], events:['GET'], posts:['GET','POST'],
+ profile:['GET'], 'unlinked-members':['GET'], register:['POST'], members:['GET','POST'], events:['GET','POST'], posts:['GET','POST'],
  'change-password':['POST'], login:['POST'], logout:['POST'], likes:['POST'], comments:['POST'], registrations:['POST'], upload:['POST']
 }
 export async function api(path,data){

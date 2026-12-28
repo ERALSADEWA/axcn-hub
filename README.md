@@ -6,6 +6,12 @@ AXCN Banten Hub membantu anggota Avanza Xenia Community Nusantara Regional Bante
 
 [Beranda dan galeri AXCN Banten](https://axcn-banten-web.vercel.app/) · [Demo GitHub Pages](https://eralsadewa.github.io/axcn-hub/)
 
+### Kegiatan dan absensi
+
+Di [mode uji Superadmin](https://axcn-banten-web.vercel.app/uji/#admin), buka **Acara → Buat kegiatan**. Untuk mencoba langsung, gunakan tanggal hari ini. Buat pertanyaan bila perlu, lalu buka **Panitia → Buka absensi**. Ganti peran ke Anggota di tab yang sama untuk memilih **Saya ikut** dan mencoba absen. Kembali ke Superadmin untuk melihat peserta. Muat ulang untuk menghapus simulasi.
+
+Untuk penggunaan lintas perangkat, ikuti [panduan API dan migrasi kegiatan](server/KEGIATAN.md). Kegiatan online tetap memakai API lama sampai pemilik backend mengaktifkan versi baru. Mode uji terpisah dari data bersama.
+
 ![Beranda AXCN Banten Hub dengan tombol konfirmasi Kopdar Regional Banten, kabar komunitas, dan agenda](https://raw.githubusercontent.com/ERALSADEWA/axcn-hub/main/preview.jpg)
 
 ## Situs publik dan album lokal

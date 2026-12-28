@@ -50,11 +50,13 @@ export default function Dashboard({data,go,...ctx}){
    <strong>{hero.required?'WAJIB UNTUK ANGGOTA':'AGENDA REGIONAL'}</strong>
    <h2>{hero.name}</h2>
    <p>{new Date(hero.date+'T12:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}<br/>{hero.place} · {hero.time} WIB</p>
-   {hero.registered&&<p role="status">Sudah konfirmasi · Absensi di lokasi</p>}
+   {hero.registered&&<p role="status">{hero.attendedAt?'Kehadiran tercatat':'Sudah terdaftar'}</p>}
+   {hero.version===2&&<div className="hero-progress"><Icon name="Anggota"/>{hero.count} ikut · {hero.present} hadir</div>}
+   {!hero.registered&&ctx.me&&!hero.questions?.length&&!hero.extra&&<p className="hero-profile">Untuk panitia · {[ctx.me.name,ctx.me.area,ctx.me.car,...(hero.profileFields??[]).map(k=>ctx.me[k])].filter(Boolean).join(' · ')}</p>}
    <div className="hero-actions">
-    {!hero.registered&&ctx.me&&hero.required&&!hero.extra&&
-     <button className="primary" onClick={()=>ctx.save('registrations',{id:hero.id})}>Konfirmasi hadir</button>}
-    <button className="details" onClick={()=>go('Acara',hero.id)}>Detail acara</button>
+    {!hero.registered&&ctx.me&&!hero.questions?.length&&!hero.extra&&
+     <button className="primary" onClick={()=>ctx.save('registrations',{id:hero.id})}>Saya ikut</button>}
+    <button className="details" onClick={()=>go('Acara',hero.id)}>{hero.registered&&!hero.attendedAt&&hero.open?'Absen sekarang':!hero.registered&&ctx.me&&(hero.extra||hero.questions?.length)?'Saya ikut':'Detail acara'}</button>
    </div>
   </div>{archivePhoto&&!imageFailed&&<figure><img src={archivePhoto} alt="Foto bersama anggota AXCN Banten" onError={()=>hideImage(true)}/><figcaption>Arsip AXCN Banten</figcaption></figure>}</section>}
   <div className="columns"><section>

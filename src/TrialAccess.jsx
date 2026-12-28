@@ -32,6 +32,7 @@ export function TrialLinks(){
 
 export function TrialPortal({App}){
  const active=useTrial()
+ const [activity,keep]=useState(null)
  const [role,choose]=useState(()=>trialRole(location.hash))
  useEffect(()=>{
   const change=()=>{choose(trialRole(location.hash));window.scrollTo(0,0)}
@@ -51,6 +52,8 @@ export function TrialPortal({App}){
    </select>
    <button onClick={exit}>Akhiri uji</button>
   </div></div>
-  <App key={role} initialRole={role} logout={exit}/>
+  <App key={role} initialRole={role} logout={exit}
+   initialPage={activity===null?'Beranda':'Acara'} initialFocus={activity??''}
+   onNavigate={(page,id)=>keep(page==='Acara'?id:null)}/>
  </>
 }

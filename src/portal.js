@@ -9,7 +9,7 @@ export function upcoming(events,now=new Date()){
 }
 export function refreshPaths(path){
  if(['posts','comments','likes'].includes(path))return ['posts']
- if(path==='registrations')return ['events']
+ if(path==='events'||path==='registrations')return ['events']
  if(path==='member-reviews')return ['members']
  return ['members','accounts']
 }

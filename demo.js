@@ -1,3 +1,4 @@
+import {eventInput,collectAnswers,controlEvent,attendance,describeEvent,canHost,todayWIB} from './server/src/eventRules.js'
 export const areas=['Kota Tangerang','Tangkab','Serci']
 export function normalizeArea(area){
  return /^Serci [12]$/i.test(area)?'Serci':area
@@ -61,6 +62,7 @@ export function handle(db,role,method,path,input={}){
  const me=db.members.find(m=>m.id===actor)
  const korwil=role==='korwil'||(me?.area==='Serci'&&['6','7'].includes(actor))
  const staff=role==='admin'||korwil
+ const viewer={id:actor,role:korwil?'korwil':role}
  const canReview=m=>me&&m&&(role==='admin'||(korwil&&me.area===m.area))&&sampleForms.has(m.id)
  if(method==='GET'){
   if(path==='accounts'){
@@ -79,7 +81,10 @@ export function handle(db,role,method,path,input={}){
    }
    return row
   })
-  if(path==='events') return db.events.map(e=>({...e,registered:!!me&&db.registrations.some(r=>r.actor===actor&&r.event===e.id)}))
+  if(path==='events')return db.events.map(e=>{
+   const rows=db.registrations.filter(r=>r.event===e.id)
+   return describeEvent({method:'qr',...e},viewer,rows.find(r=>r.actor===actor),rows.length,rows.filter(r=>r.attendedAt).length)
+  })
   if(path==='posts') return db.posts.map(({likes,...p})=>({...p,count:likes.length,liked:likes.includes(actor)}))
  }
  check(method==='POST'&&me)
@@ -111,13 +116,38 @@ export function handle(db,role,method,path,input={}){
   check(p,'Postingan tidak ditemukan.')
   if(path==='comments')p.comments.push({name:me.name,text:field(input.text,300)})
   else p.likes=[...new Set(p.likes.filter(id=>id!==actor).concat(input.like?[actor]:[]))]
+ } else if(path==='events'){
+  if(input.action==='create'){
+   check(staff)
+   const event={...eventInput(input),id:'kegiatan-'+db.events.length,owner:actor}
+   db.events.unshift(event)
+   return {ok:true,id:event.id}
+  }
+  const event=db.events.find(e=>e.id===input.id)
+  check(event,'Acara tidak ditemukan.')
+  event.method??='qr'
+  const rows=db.registrations.filter(r=>r.event===event.id)
+  if(input.action==='attend'){
+   const mine=rows.find(r=>r.actor===actor)
+   check(mine,'Daftar lebih dulu untuk mengisi absensi.')
+   mine.attendedAt??=attendance(event,input)
+  }else if(input.action==='roster'){
+   check(canHost(event,viewer))
+   return rows.map(r=>{
+    const {name,car,area}=db.members.find(m=>m.id===r.actor)
+    const person=accounts.find(a=>a.id===r.actor)
+    const details=Object.fromEntries((event.profileFields??[]).map(k=>[k,person?.[k]]))
+    return {name,area,car,...details,answers:r.answers??{},attendedAt:r.attendedAt,passengers:r.passengers}
+   })
+  }else Object.assign(event,controlEvent(event,viewer,input.action))
  } else if(path==='registrations'){
   const event=db.events.find(e=>e.id===input.id)
   check(event,'Acara tidak ditemukan.')
   if(db.registrations.some(r=>r.actor===actor&&r.event===event.id))return {exists:true}
   const passengers=Number(input.passengers)
   if(event.extra)check(input.passengers!==''&&Number.isInteger(passengers)&&passengers>=0&&passengers<=6,'Isi jumlah penumpang 0–6.')
-  db.registrations.push({actor,event:event.id,...(event.extra?{passengers,car:me.car}:{})})
+  if(event.owner)check(event.date>=todayWIB(),'Pendaftaran ditutup.')
+  db.registrations.push({actor,event:event.id,answers:collectAnswers(event,input),...(event.extra?{passengers,car:me.car}:{})})
  } else throw Error('Rute tidak tersedia.')
  return {ok:true}
 }

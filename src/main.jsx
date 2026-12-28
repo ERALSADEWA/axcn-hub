@@ -14,18 +14,22 @@ import {refreshPaths} from './portal.js'
 import Dashboard from './Dashboard.jsx'
 import Directory from './Directory.jsx'
 import Events from './Events.jsx'
-export function App({logout,expire,initialRole='member',initialPage='Beranda',initialFocus='',initialData=null,initialDark}){
+export function App({logout,expire,initialRole='member',initialPage='Beranda',initialFocus='',initialData=null,initialDark,onNavigate}){
  const role=initialRole
  const [page,setPage]=useState(initialPage),[focus,setFocus]=useState(initialFocus)
  const [dark,theme]=useState(()=>initialDark??(readSetting('theme')==='dark'))
  const [data,setData]=useState(initialData),[error,fail]=useState(''),[busy,wait]=useState(false),[retry,reload]=useState(0)
  const [notice,tell]=useState('')
  useEffect(()=>{
+  if(error)document.querySelector('#portal-content > [role=alert]')?.scrollIntoView({block:'center'})
+ },[error])
+ useEffect(()=>{
   if(!notice)return
   const timer=setTimeout(()=>tell(''),4000)
   return ()=>clearTimeout(timer)
  },[notice])
  const go=(p,id='')=>{
+  onNavigate?.(p,id)
   setPage(p);setFocus(id)
   window.scrollTo(0,0)
   requestAnimationFrame(()=>document.getElementById('portal-content')?.focus({preventScroll:true}))
@@ -40,12 +44,15 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
   if(busy)return false
   wait(true);fail('')
   try{
-   await request(role,path,body)
+   const result=await request(role,path,body)
    try{
     const keys=refreshPaths(path).filter(k=>k!=='accounts'||(!online&&role==='admin'))
     const patch=await Promise.all(keys.map(async key=>[key,await request(role,key)]))
     setData(previous=>({...previous,...Object.fromEntries(patch)}))
-    tell(({registrations:'Pendaftaran tersimpan',members:'Anggota ditambahkan',posts:'Kabar diterbitkan',accounts:'Akun dibuat','member-reviews':'Tinjauan demo tersimpan'})[path]||'')
+    if(path==='events'){
+     if(body.action==='create')go('Acara',result.id)
+     tell(({create:'Kegiatan diterbitkan',attend:'Kehadiran tercatat',open:'Absensi dibuka',close:'Absensi ditutup'})[body.action])
+    }else tell(({registrations:'Pendaftaran tersimpan',members:'Anggota ditambahkan',posts:'Kabar diterbitkan',accounts:'Akun dibuat','member-reviews':'Tinjauan demo tersimpan'})[path]||'')
    }catch(err){
     if(online&&err.status===401)expire()
     else fail('Sudah tersimpan. Muat ulang data untuk melihat perubahan.')
@@ -63,7 +70,7 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
  <main className="wrap" id="portal-content" tabIndex={-1} key={role+page+focus} aria-busy={busy}>
  <div className="notice"><a href={trial?"/#komunitas":"#komunitas"}>← Situs publik</a><span>{online?'Uji online · Data bersama · Keluar sebelum meninggalkan perangkat':'Prototipe AXCN · Data simulasi · Gunakan nama fiktif'}</span></div>
  {error&&<div role="alert">{error} <button onClick={()=>{fail('');reload(retry+1)}}>Muat ulang data</button></div>}
- {!data?!error&&<div className="skeleton" role="status">Memuat data…<div/><div/><div/></div>:page==='Beranda'?<Dashboard {...ctx} logout={exit} data={data} go={go}/>: page==='Media'&&!online&&ctx.me?<Media {...ctx}/>:page==='Anggota'?<Directory expire={expire} initialManage={focus==='accounts'} initialArea={focus.startsWith('area:')?focus.slice(5):''} startAdd={focus==='new-member'} {...ctx} members={data.members} accounts={data.accounts}/>:page==='Acara'?<Events {...ctx} logout={exit} events={data.events} focus={focus}/>:<>
+ {!data?!error&&<div className="skeleton" role="status">Memuat data…<div/><div/><div/></div>:page==='Beranda'?<Dashboard {...ctx} logout={exit} data={data} go={go}/>: page==='Media'&&!online&&ctx.me?<Media {...ctx}/>:page==='Anggota'?<Directory expire={expire} initialManage={focus==='accounts'} initialArea={focus.startsWith('area:')?focus.slice(5):''} startAdd={focus==='new-member'} {...ctx} members={data.members} accounts={data.accounts}/>:page==='Acara'?<Events {...ctx} roster={id=>request(role,'events',{action:'roster',id})} refresh={()=>reload(n=>n+1)} logout={exit} events={data.events} focus={focus}/>:<>
  <h1>Profil</h1><Install/><Profile {...ctx} events={data.events} go={go} logout={exit}/>{online&&ctx.me&&<div className="member-profile"><PasswordPanel expire={expire}/><PhotoUpload expire={expire}/><VideoPreview/></div>}</>}
  </main></div>{notice&&!busy&&!error&&<div role="status" className="toast">{notice}<button onClick={()=>tell('')} aria-label="Tutup pemberitahuan">×</button></div>}{busy&&<div role="status" className="saving">Menyimpan…</div>}</div>
 }

@@ -1,13 +1,16 @@
+import {activityRouter} from './activities.js'
 import { Router } from 'express'
 import { d1, d1One } from '../d1.js'
 import { authenticate } from '../auth.js'
 import { validatePassengers } from '../logic.js'
 
-export const eventsRouter = Router()
+// Aktifkan hanya setelah migrasi kegiatan 006 selesai.
+const legacy = Router()
+export const eventsRouter = process.env.AXCN_EVENTS_V2 === '1' ? activityRouter : legacy
 
 // Bentuk respons harus cocok dengan yang dibaca src/Events.jsx:
 // {id, name, type, date, time, place, required, extra, registered}.
-eventsRouter.get('/events', authenticate(false), async (req, res, next) => {
+legacy.get('/events', authenticate(false), async (req, res, next) => {
   try {
     const events = await d1('SELECT id, name, type, date, time, place, required, extra FROM events ORDER BY date')
     let registeredIds = new Set()
@@ -28,7 +31,7 @@ eventsRouter.get('/events', authenticate(false), async (req, res, next) => {
   }
 })
 
-eventsRouter.post('/registrations', authenticate(true), async (req, res, next) => {
+legacy.post('/registrations', authenticate(true), async (req, res, next) => {
   try {
     const event = await d1One('SELECT id, extra FROM events WHERE id = ?', [req.body?.id])
     if (!event) return res.status(404).json({ error: 'Acara tidak ditemukan.' })

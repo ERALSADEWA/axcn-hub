@@ -1,4 +1,5 @@
 import { build, defineConfig } from 'vite'
+import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { trialOpen } from './src/trial.js'
 import {publicAlbum} from './src/album-release.js'
@@ -49,7 +50,10 @@ export default defineConfig(({mode})=>({
         })
       },
       generateBundle(){
-        if(mode!=='online'||this.environment.config.build.ssr)return
+        if(this.environment.config.build.ssr)return
+        const notices=['NOTICE','LICENSE'].map(file=>readFileSync(join(this.environment.config.root,'src/vendor/qr',file),'utf8'))
+        this.emitFile({type:'asset',fileName:'qr-license.txt',source:notices.join('\n')})
+        if(mode!=='online')return
         const files=publicAlbum(this.environment.config.root,process.env.VERCEL==='1')
         for(const [fileName,source] of files)this.emitFile({type:'asset',fileName,source})
       }
