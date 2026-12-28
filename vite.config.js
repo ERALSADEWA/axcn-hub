@@ -1,5 +1,6 @@
-import { defineConfig } from 'vite'
-import { join } from 'node:path'
+import { build, defineConfig } from 'vite'
+import { join, resolve } from 'node:path'
+import { trialOpen } from './src/trial.js'
 import {publicAlbum} from './src/album-release.js'
 import { openDemo } from './local-api.js'
 
@@ -9,9 +10,33 @@ function configure(server) {
   server.httpServer?.once('close', api.close)
 }
 
+function trialBuild(){
+  let config
+  return {
+    name:'axcn-trial-site',
+    apply:'build',
+    configResolved(resolved){config=resolved},
+    async writeBundle(){
+      if(config.build.ssr||config.env.VITE_AXCN_TRIAL==='off'||!trialOpen())return
+      // Folder statis terpisah agar sesi dan klien HTTP tidak masuk ke simulasi.
+      await build({root:config.root,mode:'trial',base:'/uji/',publicDir:false,logLevel:'warn',
+        build:{outDir:resolve(config.root,config.build.outDir,'uji'),emptyOutDir:false}})
+    }
+  }
+}
+
 export default defineConfig(({mode})=>({
   server: {fs: {deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.demo/**', '**/AXCN-Lokal.html']}},
   plugins: [
+    mode==='online' && trialBuild(),
+    mode==='trial' && {
+      name:'axcn-trial-entry',
+      transformIndexHtml(html){
+        return html.replace(/<!-- finder -->[\s\S]*?<!-- \/finder -->/,'')
+          .replace('<a href="./AXCN-Offline.html">Buka demo mandiri</a>','')
+          .replace('<title>AXCN Banten Hub</title>','<meta name="robots" content="noindex"><title>Uji peran · AXCN Banten</title>')
+      }
+    },
     {
       name:'axcn-public-album',
       configureServer(server){

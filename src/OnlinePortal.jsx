@@ -1,3 +1,4 @@
+import {TrialLinks} from './TrialAccess.jsx'
 import PhotoPicker from './PhotoPicker.jsx'
 import React,{useEffect,useState} from 'react'
 import {account,api,uploadPhoto,changePassword} from './online.js'
@@ -49,6 +50,7 @@ export function OnlinePortal({App,initialPage,initialFocus}){
     <button className="primary" disabled={busy}>{busy?'Memeriksa sesi…':'Masuk →'}</button>
    </form>
    <button className="link" disabled={busy} onClick={()=>setSession({role:'guest'})}>Lanjut sebagai pengunjung →</button>
+   <TrialLinks/>
   </div>
  </div></main>
 }

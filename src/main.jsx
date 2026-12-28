@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {OnlinePortal,PhotoUpload,PasswordPanel} from './OnlinePortal.jsx'
-import {online,request,readSetting,writeSetting} from './api.js'
+import {trial,online,request,readSetting,writeSetting} from './api.js'
 import './styles/tokens.css'
 import './styles/sprint5.css'
 import {Login,Profile} from './Access.jsx'
@@ -61,13 +61,14 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
  const ctx={role:online&&data?.profile?data.profile.role:data?.profile?.korwil?'korwil':role,save,guest:role==='guest',me:data?.profile}
  return <div className={dark?'app dark':'app'}><div inert={busy?true:undefined}><a className="skip" href="#portal-content" onClick={e=>{e.preventDefault();document.getElementById('portal-content')?.focus()}}>Lewati navigasi</a><Navbar {...{page,go,role,dark}} logout={exit} toggle={()=>{theme(!dark);writeSetting('theme',dark?'light':'dark')}}/>
  <main className="wrap" id="portal-content" tabIndex={-1} key={role+page+focus} aria-busy={busy}>
- <div className="notice"><a href="#komunitas">← Situs publik</a><span>{online?'Uji online · Data bersama · Keluar sebelum meninggalkan perangkat':'Prototipe AXCN · Data simulasi · Gunakan nama fiktif'}</span></div>
+ <div className="notice"><a href={trial?"/#komunitas":"#komunitas"}>← Situs publik</a><span>{online?'Uji online · Data bersama · Keluar sebelum meninggalkan perangkat':'Prototipe AXCN · Data simulasi · Gunakan nama fiktif'}</span></div>
  {error&&<div role="alert">{error} <button onClick={()=>{fail('');reload(retry+1)}}>Muat ulang data</button></div>}
  {!data?!error&&<div className="skeleton" role="status">Memuat data…<div/><div/><div/></div>:page==='Beranda'?<Dashboard {...ctx} logout={exit} data={data} go={go}/>: page==='Media'&&!online&&ctx.me?<Media {...ctx}/>:page==='Anggota'?<Directory expire={expire} initialManage={focus==='accounts'} initialArea={focus.startsWith('area:')?focus.slice(5):''} startAdd={focus==='new-member'} {...ctx} members={data.members} accounts={data.accounts}/>:page==='Acara'?<Events {...ctx} logout={exit} events={data.events} focus={focus}/>:<>
  <h1>Profil</h1><Install/><Profile {...ctx} events={data.events} go={go} logout={exit}/>{online&&ctx.me&&<div className="member-profile"><PasswordPanel expire={expire}/><PhotoUpload expire={expire}/><VideoPreview/></div>}</>}
  </main></div>{notice&&!busy&&!error&&<div role="status" className="toast">{notice}<button onClick={()=>tell('')} aria-label="Tutup pemberitahuan">×</button></div>}{busy&&<div role="status" className="saving">Menyimpan…</div>}</div>
 }
 
+import {TrialPortal} from './TrialAccess.jsx'
 import PublicHome from './PublicHome.jsx'
 export {PublicHome}
 function Site(){
@@ -93,4 +94,4 @@ function Site(){
  if(session===null)return <Login enter={enter}/>
  return <App logout={()=>enter(null)} initialRole={session} key={route} {...initial}/>
 }
-if(typeof document!=='undefined')createRoot(document.getElementById('root')).render(<Site/>)
+if(typeof document!=='undefined')createRoot(document.getElementById('root')).render(trial?<TrialPortal App={App}/>:<Site/>)

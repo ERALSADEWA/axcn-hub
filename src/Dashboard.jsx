@@ -1,5 +1,5 @@
 import React, {useState} from 'react'
-import {online} from './api.js'
+import {online,trial} from './api.js'
 import {feedResults,upcoming} from './portal.js'
 import Icon from './Icon.jsx'
 import {siteURL} from './album.js'
@@ -38,7 +38,7 @@ export default function Dashboard({data,go,...ctx}){
  const agenda=upcoming(data.events)
  const hero=agenda[0]
  const photoId=hero?.type==='Kopsan'?38:hero?.type==='Kopdar'?40:311
- const archivePhoto=online||import.meta.env.DEV?'/album/'+photoId+'.jpg':
+ const archivePhoto=online||trial||import.meta.env.DEV?'/album/'+photoId+'.jpg':
   globalThis.location?.hostname==='eralsadewa.github.io'?siteURL+'/album/'+photoId+'.jpg':globalThis.AXCN_ALBUM?.[photoId]
  const tags=['Semua',...new Set(data.posts.map(post=>post.tag))]
  const posts=feedResults(data.posts,filter,query)

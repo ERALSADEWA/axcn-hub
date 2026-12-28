@@ -2,17 +2,20 @@ import {handle,seed} from '../demo.js'
 import {api} from './online.js'
 export const online=import.meta.env?.MODE==='online'
 export const offline=globalThis.location?.protocol==='file:' || globalThis.AXCN_OFFLINE===true
+export const trial=import.meta.env?.MODE==='trial'
+const samples=trial?seed():null
 const temporary=new Map()
 let memoryOnly=false
 export function readSetting(key){
- if(!memoryOnly)try{return localStorage.getItem(key)}catch{memoryOnly=true}
+ if(!trial&&!memoryOnly)try{return localStorage.getItem(key)}catch{memoryOnly=true}
  return temporary.get(key)??null
 }
 export function writeSetting(key,value){
  temporary.set(key,value)
- if(!memoryOnly)try{localStorage.setItem(key,value)}catch{memoryOnly=true}
+ if(!trial&&!memoryOnly)try{localStorage.setItem(key,value)}catch{memoryOnly=true}
 }
 export async function request(role,path,data){
+ if(trial)return handle(samples,role,data===undefined?'GET':'POST',path,data)
  if(online){
   if(role==='guest'&&data===undefined){
    if(path==='profile')return null
