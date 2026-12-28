@@ -63,11 +63,11 @@ export default function Dashboard({data,go,...ctx}){
    {waiting&&<p role="status">Daftar tunggu nomor {hero.waiting}</p>}
    {hero.registered&&<p role="status">{hero.attendedAt?'Kehadiran tercatat':'Sudah terdaftar'}</p>}
    {hero.version===2&&<div className="hero-progress"><Icon name="Anggota"/>{hero.count} ikut · {hero.present} hadir</div>}
-   {!waiting&&!hero.registered&&ctx.me&&!hero.questions?.length&&!hero.extra&&<p className="hero-profile">Untuk panitia · {[ctx.me.name,ctx.me.area,ctx.me.car,...(hero.profileFields??[]).map(k=>ctx.me[k])].filter(Boolean).join(' · ')}</p>}
+   {!waiting&&!hero.registered&&ctx.me&&!ctx.me.staffOnly&&!hero.questions?.length&&!hero.extra&&<p className="hero-profile">Untuk panitia · {[ctx.me.name,ctx.me.area,ctx.me.car,...(hero.profileFields??[]).map(k=>ctx.me[k])].filter(Boolean).join(' · ')}</p>}
    <div className="hero-actions">
-    {!waiting&&!hero.registered&&ctx.me&&!hero.questions?.length&&!hero.extra&&
+    {!waiting&&!hero.registered&&ctx.me&&!ctx.me.staffOnly&&!hero.questions?.length&&!hero.extra&&
      <button className="primary" onClick={()=>ctx.save('registrations',{id:hero.id,revision:hero.revision})}>{full?'Masuk daftar tunggu':'Saya ikut'}</button>}
-    <button className={hero.registered&&hero.open&&!hero.attendedAt?"primary":"details"} onClick={()=>go('Acara',hero.id)}>{hero.registered&&!hero.attendedAt&&hero.open?'Absen sekarang':!waiting&&!hero.registered&&ctx.me&&(hero.extra||hero.questions?.length)?(full?'Masuk daftar tunggu':'Saya ikut'):waiting?'Cek antrean':'Detail acara'}</button>
+    <button className={hero.registered&&hero.open&&!hero.attendedAt?"primary":"details"} onClick={()=>go('Acara',hero.id)}>{hero.registered&&!hero.attendedAt&&hero.open?'Absen sekarang':!waiting&&!hero.registered&&ctx.me&&!ctx.me.staffOnly&&(hero.extra||hero.questions?.length)?(full?'Masuk daftar tunggu':'Saya ikut'):waiting?'Cek antrean':ctx.me?.staffOnly?'Kelola acara':'Detail acara'}</button>
    </div>
   </div>{archivePhoto&&!imageFailed&&<figure><img src={archivePhoto} alt="Foto bersama anggota AXCN Banten" onError={()=>hideImage(true)}/><figcaption>Arsip AXCN Banten</figcaption></figure>}</section>}
   <div className="columns"><section>

@@ -39,3 +39,8 @@ Kirim-AXCN.command
 
 # Foto beranda hanya disertakan saat rilis Vercel
 /src/anniversary/
+
+# Berkas privat dari pengelola backend dan Google OAuth
+_env
+_env.*
+client_secret*.json

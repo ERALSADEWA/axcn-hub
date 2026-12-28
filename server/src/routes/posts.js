@@ -1,3 +1,4 @@
+import { profileSource } from '../profiles.js'
 import { randomUUID } from 'node:crypto'
 import { Router } from 'express'
 import { d1, d1One } from '../d1.js'
@@ -17,9 +18,9 @@ postsRouter.get('/posts', authenticate(false), async (req, res, next) => {
     const countByPost = new Map(counts.map((c) => [c.post_id, c.count]))
 
     const comments = await d1(
-      `SELECT c.post_id, m.name, c.text FROM comments c
+      `SELECT c.post_id, CASE WHEN m.kind='staff' THEN 'Pengelola web' ELSE m.name END AS name, c.text FROM comments c
        JOIN accounts a ON a.id = c.account_id
-       JOIN members m ON m.id = a.member_id
+       JOIN ${profileSource()} m ON m.id = a.member_id
        ORDER BY c.created_at`,
     )
     const commentsByPost = new Map()

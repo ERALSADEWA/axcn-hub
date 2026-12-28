@@ -1,0 +1,13 @@
+.google-media{grid-column:1/-1;overflow-wrap:anywhere}
+.google-media .google-options{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.google-media .google-options button{border:1px solid var(--line);flex:1 1 165px}
+.google-media .google-options [aria-pressed=true]{color:var(--red);border-color:currentColor}
+.google-media fieldset{min-width:0;margin:0;border:0;padding:0}
+.google-media legend{font-weight:650;font-size:20px}
+.google-media :is(input:not([type=checkbox]),select,textarea,progress){width:100%;min-width:0;max-width:100%;font-size:16px}
+.google-media .google-consent{display:flex;gap:12px;align-items:center;min-height:50px}
+.google-media .google-consent input{flex:none;width:23px;min-height:23px;height:23px;accent-color:var(--red)}
+.google-media .primary{width:100%;font-size:18px}
+.google-media small{display:block}
+.google-media .link{margin:8px 12px 8px 0}
+.google-media p{line-height:1.6}

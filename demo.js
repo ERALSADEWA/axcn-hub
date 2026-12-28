@@ -107,7 +107,7 @@ export function handle(db,role,method,path,input={}){
   db.accounts.push({id:input.id,key:'user-'+input.id})
  } else if(path==='members'){
   check(staff && areas.includes(input.area) && (role==='admin'||input.area===me.area))
-  check(['Avanza','Xenia'].includes(input.car),'Mobil tidak dikenal.')
+  check(['Avanza','Xenia','Ertiga'].includes(input.car),'Mobil tidak dikenal.')
   db.members.push({id:'member-'+db.members.length,name:field(input.name),area:input.area,car:input.car})
  } else if(path==='posts'){
   check(staff)

@@ -1,5 +1,5 @@
 export const AREAS = ['Kota Tangerang', 'Tangkab', 'Serci']
-export const CAR_TYPES = ['Avanza', 'Xenia']
+export const CAR_TYPES = ['Avanza', 'Xenia', 'Ertiga']
 export const ROLES = ['member', 'korwil', 'admin']
 
 export function isStaff(role) {

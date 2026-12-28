@@ -67,7 +67,7 @@ function Activity({event:e,me,ended,logout,save,roster,refresh,featured,start,ta
      <button className="primary" onClick={refresh}>Cek apakah sudah terdaftar</button>
     </div>:e.registered?<div className="joined"><strong role="status">✓ Sudah terdaftar</strong>
      {e.version===2?<CheckIn {...{event:e,save,refresh}}/>:<small>Ikuti arahan panitia saat tiba di lokasi.</small>}
-    </div>:!me?<button className="link" onClick={logout}>Masuk untuk mendaftar →</button>:<Registration key={e.revision} event={e} me={me} save={save}/>}
+    </div>:!me?<button className="link" onClick={logout}>Masuk untuk mendaftar →</button>:me.staffOnly?null:<Registration key={e.revision} event={e} me={me} save={save}/>}
    {!ended&&e.planning&&(e.registered||e.waiting>0)&&!e.attendedAt&&<Leave event={e} save={save}/>}
    {e.manage&&<HostPanel start={start} {...{event:e,save,roster,refresh}}/>}
    {!e.cancelled&&!e.id.startsWith('kegiatan-')&&<EventTools event={e}/>}
@@ -94,21 +94,22 @@ export default function Events({events,focus,role,...ctx}){
  },[focus,creating])
  const active=upcoming(events)
  const ended=events.filter(e=>!active.includes(e)).sort((a,b)=>b.date.localeCompare(a.date))
- const tabs=['Semua','Mendatang',...(ctx.me?['Acara saya']:[]),'Selesai']
+ const participant=ctx.me&&!ctx.me.staffOnly
+ const tabs=['Semua','Mendatang',...(participant?['Acara saya']:[]),'Selesai']
  const shown=[...active,...ended].filter(e=>!day||e.date===day).filter(e=>view==='Semua'||(view==='Acara saya'?e.registered||e.waiting:view==='Mendatang'?active.includes(e):ended.includes(e)))
  shown.sort((a,b)=>Number(b.id===focus)-Number(a.id===focus))
  const staff=['admin','korwil'].includes(role)
  const ready=!online||events.length===0||events.some(e=>e.version===2)
  if(creating)return <section className="activities"><ActivityForm {...creating} planning={!online||events.some(e=>e.planning)} save={ctx.save} cancel={()=>create(false)}/></section>
  return <section className="activities">
-  <div className="activity-heading"><div><h1>Acara</h1><small>{active.length} agenda mendatang{ctx.me?' · '+active.filter(e=>e.registered).length+' kamu ikuti':''}</small></div>
+  <div className="activity-heading"><div><h1>Acara</h1><small>{active.length} agenda mendatang{participant?' · '+active.filter(e=>e.registered).length+' kamu ikuti':''}</small></div>
    <div className="activity-actions">
     <button className="activity-outline" onClick={ctx.refresh}>Perbarui</button>
     {staff&&ready&&!creating&&<button className="primary" onClick={()=>start()}>+ Buat kegiatan</button>}
    </div>
   </div>
   {staff&&!ready&&<p>Pembuatan kegiatan tersedia di mode uji sampai API kegiatan diperbarui.</p>}
-  {ctx.me&&<p className="activity-guide">Pilih <b>Saya ikut</b> untuk mendaftar. Saat tiba, buka <b>Acara saya</b> untuk absen.</p>}
+  {participant&&<p className="activity-guide">Pilih <b>Saya ikut</b> untuk mendaftar. Saat tiba, buka <b>Acara saya</b> untuk absen.</p>}
   <div className="calendar-choice"><label>Pilih tanggal<input type="date" value={day} onChange={e=>pick(e.target.value)}/></label>
    {day&&<button onClick={()=>pick('')}>Semua tanggal</button>}</div>
   <div className="feed-filter" role="group" aria-label="Filter acara">

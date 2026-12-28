@@ -13,9 +13,8 @@ README utama repo ini.
 - **Cloudflare D1** — database (SQLite terkelola), diakses lewat REST API
   Cloudflare (bukan binding Workers), supaya tetap bisa dipanggil dari
   Express biasa yang di-deploy sebagai serverless function di Vercel.
-- **Cloudinary** — penyimpanan foto. Dipilih karena gratis sampai 25 GB
-  tanpa perlu mendaftarkan kartu kredit (beda dengan Cloudflare R2 yang
-  mewajibkan kartu walau masih di batas gratis).
+- **Google Drive dan YouTube** untuk unggahan pengurus. Ikuti [konfigurasi OAuth dan migrasi 008](MEDIA-GOOGLE.md).
+- **Cloudinary** untuk kompatibilitas dengan arsip lama.
 - **bcryptjs** — hash sandi. **jsonwebtoken** — sesi login lewat cookie
   httpOnly.
 
@@ -35,7 +34,13 @@ README utama repo ini.
    ```
 4. Isi `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `CF_D1_DATABASE_ID` di `.env`.
 
-## Menyiapkan Cloudinary
+## Staf web dan kendaraan
+
+Ikuti [panduan profil staf](PROFIL-STAF.md) untuk migrasi 009. Direktori hanya membaca anggota. Pengelola web memiliki profil terpisah tanpa wilayah dan kendaraan. Pilihan Ertiga membutuhkan skema baru dan aktivasi backend. Data formulir nyata tidak dikemas bersama aplikasi.
+
+## Cloudinary lama (opsional)
+
+Rute ini nonaktif secara default. Aktifkan hanya bila masih dibutuhkan melalui `AXCN_LEGACY_CLOUDINARY=1`.
 
 1. Daftar gratis di cloudinary.com (tanpa kartu kredit).
 2. Di **Dashboard**, catat **Cloud Name**, **API Key**, dan **API Secret**
@@ -144,7 +149,11 @@ Sama seperti tabel di README utama, kini dengan autentikasi sungguhan
 | POST /api/comments | Kirim komentar | perlu login |
 | GET /api/events | Agenda + status pendaftaran | publik (status beda jika login) |
 | POST /api/registrations | Daftar Kopdar/Kopsan/Touring | perlu login |
-| POST /api/upload | Unggah foto (field `image`, JPEG/PNG/WebP, maks 4 MB) | perlu login |
+| POST /api/upload | Foto Cloudinary lama jika diaktifkan | Superadmin dan Korwil |
+| GET /api/google-media | Tujuan dan riwayat unggahan sendiri | Superadmin dan Korwil |
+| POST /api/google-media | Mulai unggah atau hubungkan Google | Superadmin dan Korwil. Hanya pemilik untuk koneksi |
+| GET /api/google-return | Callback OAuth sekali pakai | Superadmin pemilik |
+| POST /api/google-chunk | Potongan berkas 2 MiB | Pengurus pemilik sesi unggahan |
 
 ## Rate limiter dan Upstash Redis
 

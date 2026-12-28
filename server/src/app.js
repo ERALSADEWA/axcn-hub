@@ -8,6 +8,7 @@ import { authRouter } from './routes/auth.js'
 import { eventsRouter } from './routes/events.js'
 import { membersRouter } from './routes/members.js'
 import { postsRouter } from './routes/posts.js'
+import { googleMediaRouter } from './routes/googleMedia.js'
 import { uploadRouter } from './routes/upload.js'
 
 // CORS_ORIGIN boleh berisi beberapa alamat dipisah koma (frontend demo
@@ -69,6 +70,7 @@ export function createApp() {
   app.use('/api', postsRouter)
   app.use('/api', eventsRouter)
   app.use('/api', uploadRouter)
+  app.use('/api', googleMediaRouter)
 
   app.use((req, res) => {
     res.status(404).json({ error: 'Rute tidak tersedia.' })

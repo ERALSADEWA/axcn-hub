@@ -1,3 +1,4 @@
+import { sessionQuery } from './profiles.js'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { d1One } from './d1.js'
@@ -54,15 +55,14 @@ export function clearAuthCookie(res) {
 // berikutnya, tidak menunggu token lama kedaluwarsa/login ulang).
 async function loadAccount(decoded) {
   const row = await d1One(
-    `SELECT a.id as account_id, a.token_version, a.role, a.login, a.email,
-            m.id as member_id, m.name, m.area, m.car
-     FROM accounts a JOIN members m ON m.id = a.member_id WHERE a.id = ?`,
+    sessionQuery(false),
     [decoded.accountId],
   )
   if (!row || row.token_version !== decoded.tokenVersion) return null
   return {
     accountId: row.account_id,
-    memberId: row.member_id,
+    memberId: row.kind==='staff' ? null : row.member_id,
+    staffOnly: row.kind==='staff',
     role: row.role,
     area: row.area,
     car: row.car,

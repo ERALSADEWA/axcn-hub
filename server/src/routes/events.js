@@ -32,6 +32,7 @@ legacy.get('/events', authenticate(false), async (req, res, next) => {
 })
 
 legacy.post('/registrations', authenticate(true), async (req, res, next) => {
+  if (req.account.staffOnly) return res.status(403).json({error:'Pendaftaran hanya untuk anggota.'})
   try {
     const event = await d1One('SELECT id, extra FROM events WHERE id = ?', [req.body?.id])
     if (!event) return res.status(404).json({ error: 'Acara tidak ditemukan.' })

@@ -73,7 +73,7 @@ export default function Directory({members,accounts,initialManage=false,initialA
     <option value="">Semua wilayah</option>{areas.map(a=><option key={a}>{a}</option>)}
    </select></label>
    <label>Mobil<select aria-label="Mobil" value={car} onChange={e=>vehicle(e.target.value)}>
-    <option value="">Semua mobil</option><option>Avanza</option><option>Xenia</option>
+    <option value="">Semua mobil</option><option>Avanza</option><option>Xenia</option><option>Ertiga</option>
    </select></label>
    <label>Urutkan<select value={order} onChange={e=>sort(e.target.value)}>
     <option value="">Urutan awal</option><option value="asc">Nama A–Z</option>

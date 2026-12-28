@@ -14,6 +14,7 @@ activityRouter.get('/events',authenticate(false),async(req,res)=>{
  res.json(await store.list(actor(req)))
 })
 activityRouter.post('/registrations',authenticate(true),async(req,res)=>{
+  if (req.account.staffOnly) return res.status(403).json({error:'Pendaftaran hanya untuk anggota.'})
  const result=await store.join(actor(req),req.body??{})
  res.status(result.exists?200:201).json(result)
 })

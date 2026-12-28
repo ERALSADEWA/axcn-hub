@@ -79,15 +79,16 @@ export function Profile({me,role,events,go,logout}){
  const joined=events.filter(e=>e.registered||e.waiting).sort((a,b)=>b.date.localeCompare(a.date))
  return <div className="member-profile">
   <article>
-   <div className="row"><Avatar name={me.name}/><div><h2>{me.name}</h2><small>{roles[role]||'Anggota'} · {me.area}</small></div></div>
-   {me.login&&<Identity login={me.login}/>}
-   <dl>{[[online?'ID':'ID demo',me.login],[online?'Email':'Email demo',me.email],['Mobil',me.car]].map(([label,value])=>
+   <div className="row"><Avatar name={me.name}/><div><h2>{me.name}</h2><small>{roles[role]||'Anggota'} · {me.staffOnly?'Pengelola web':me.area}</small></div></div>
+   {!me.staffOnly&&me.login&&<Identity login={me.login}/>}
+   <dl>{[[online?'ID':'ID demo',me.login],[online?'Email':'Email demo',me.email],...(me.staffOnly?[]:[['Mobil',me.car]])].map(([label,value])=>
     <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
    <button className="link" onClick={logout}>{online?'Keluar dari akun':'Keluar dari demo'}</button>
   </article>
-  <article><h2>Acara saya</h2><p>Hadir di {joined.filter(e=>e.attendedAt).length} kegiatan</p>
+  {me.staffOnly?<article><h2>Pengelolaan acara</h2><p>Akun staf tidak tercantum di direktori anggota.</p>
+   <button className="primary" onClick={()=>go('Acara')}>Kelola acara</button></article>:<article><h2>Acara saya</h2><p>Hadir di {joined.filter(e=>e.attendedAt).length} kegiatan</p>
    {joined.length?joined.map(e=><button className="joined-event" key={e.id} onClick={()=>go('Acara',e.id)}><b>{e.name} ↗</b><small>{new Date(e.date+'T12:00:00').toLocaleDateString('id-ID',{dateStyle:'long'})} · {e.place} · {e.time} WIB · {e.cancelled?'Dibatalkan':e.attendedAt?'Hadir':e.date<todayWIB()?(e.waiting?'Tidak mendapat tempat':'Tidak hadir'):e.waiting?'Antrean '+e.waiting:e.open?'Absensi dibuka':'Terdaftar'}</small></button>):<p>Belum ada acara yang kamu ikuti.</p>}
    <button className="primary" onClick={()=>go('Acara')}>Lihat agenda →</button>
-  </article>
+  </article>}
  </div>
 }

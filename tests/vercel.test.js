@@ -47,6 +47,8 @@ test('Tab akun online hanya muncul untuk admin dan kedua rute tersedia melalui V
   const profile=renderToStaticMarkup(createElement(App,{initialPage:'Profil',initialRole:role,initialData:{events:[],profile:role==='guest'?null:{name:'Raka',role,area:'Serci'}}}))
   assert.equal(profile.includes('Pratinjau YouTube'),role!=='guest')
   assert.ok(!profile.includes('<iframe'))
+  assert.equal(profile.includes('Arsip komunitas'),['admin','korwil'].includes(role))
+  assert.ok(!profile.includes('Unggah foto uji'))
   assert.equal(profile.includes('Simpan sandi baru'),role!=='guest')
   assert.equal(html.includes('Nama Rahasia'),role!=='guest')
   assert.equal(html.includes('Kelola akun'),role==='admin')
@@ -59,7 +61,7 @@ test('Tab akun online hanya muncul untuk admin dan kedua rute tersedia melalui V
   assert.doesNotMatch(directory('Serci',{...record,intake:{...record.intake,consent:false}}),/TEST-90|test90@example.com/)
  }
  const route=JSON.parse(readFileSync('vercel.json','utf8')).rewrites[0].source
- for(const name of ['register','unlinked-members','change-password'])assert.ok(route.includes(name))
+ for(const name of ['register','unlinked-members','change-password','google-media','google-return','google-chunk'])assert.ok(route.includes(name))
  async function importAfterBuild(){
   await build({mode:'online',logLevel:'error',build:{ssr:'src/main.jsx',outDir:'dist/ssr-online'}})
   return import('../dist/ssr-online/main.js')

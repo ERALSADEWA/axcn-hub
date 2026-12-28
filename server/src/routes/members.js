@@ -43,6 +43,9 @@ membersRouter.post('/members', authenticate(true), requireRole('admin', 'korwil'
     if (!canManageArea(req.account, area)) return res.status(403).json({ error: 'Akses ditolak.' })
     if (!CAR_TYPES.includes(car)) return res.status(400).json({ error: 'Mobil tidak dikenal.' })
 
+    if (car === 'Ertiga' && process.env.AXCN_STAFF_PROFILES !== '1')
+      return res.status(409).json({ error: 'Pilihan Ertiga menunggu pembaruan data anggota.' })
+
     const id = 'member-' + randomUUID()
     await d1('INSERT INTO members (id, name, area, car) VALUES (?, ?, ?, ?)', [id, cleanName, area, car])
     res.status(201).json({ ok: true })

@@ -158,7 +158,9 @@ Beranda membuka anniversary keempat. Ketuk foto untuk memperbesar atau geser unt
 
 Arsip rilis 27 Desember 2026 menggunakan berkas yang disetujui dalam `src/album.js`. Pemeriksaan di `src/album-release.js` memastikan isi file sesuai. Sumber foto ada di `.demo/album/` pada Mac Eral atau `src/anniversary/` pada salinan rilis. Keduanya di luar Git. Saat build online, foto terpilih menjadi aset publik di `/album/`. Jangan mengunggah folder album secara keseluruhan. Build Vercel memerlukan arsip. Pada clone tanpa foto, gunakan demo mandiri atau minta pengelola menyiapkan aset rilis.
 
-Unggahan dari Profil terpisah dari foto beranda. API menerima gambar JPEG, PNG dan WebP hingga 4 MB. Cloudinary menyimpan gambar dan tabel D1 `images` menyimpan ID gambar, ID akun pemilik dan URL. Unggah video dan publikasi otomatis ke galeri belum tersedia.
+### Arsip komunitas online
+
+Setelah konfigurasi OAuth dan migrasi 008 aktif, **Profil → Arsip komunitas** tersedia untuk Superadmin dan Korwil. Foto disimpan di folder privat Google Drive. Video masuk ke YouTube dengan pilihan awal privat. Pengurus perlu memeriksa privasi hasil di YouTube Studio. Arsip tidak otomatis muncul di beranda. Ikuti [panduan media Google](server/MEDIA-GOOGLE.md) sebelum menggunakan layanan. Mode uji tidak mengirim file ke akun Google.
 
 ### Simulasi moderasi media
 

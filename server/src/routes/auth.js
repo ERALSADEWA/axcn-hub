@@ -1,3 +1,4 @@
+import { profileSource, profileResponse } from '../profiles.js'
 import { randomUUID } from 'node:crypto'
 import { Router } from 'express'
 import { d1, d1One } from '../d1.js'
@@ -76,8 +77,8 @@ authRouter.post('/login', loginLimiter, async (req, res, next) => {
     // dan minta pakai ID/email supaya tidak salah masuk ke akun orang lain.
     const rows = await d1(
       `SELECT a.id as account_id, a.password_hash, a.token_version
-       FROM accounts a JOIN members m ON m.id = a.member_id
-       WHERE LOWER(a.login) = ? OR LOWER(a.email) = ? OR LOWER(m.name) = ?`,
+       FROM accounts a JOIN ${profileSource()} m ON m.id = a.member_id
+       WHERE (m.kind='member' OR (m.kind='staff' AND a.role='admin')) AND (LOWER(a.login) = ? OR LOWER(a.email) = ? OR LOWER(m.name) = ?)`,
       [value, value, value],
     )
     if (rows.length > 1)
@@ -103,8 +104,7 @@ authRouter.post('/logout', (req, res) => {
 })
 
 authRouter.get('/profile', authenticate(true), (req, res) => {
-  const { role, area, car, name, login, email } = req.account
-  res.json({ korwil: role === 'korwil', role, area, car, name, login, email })
+  res.json(profileResponse(req.account))
 })
 
 // Menaikkan token_version mencabut semua sesi lama akun ini (termasuk di

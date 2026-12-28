@@ -27,7 +27,7 @@ function trialBuild(){
 }
 
 export default defineConfig(({mode})=>({
-  server: {fs: {deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.demo/**', '**/AXCN-Lokal.html']}},
+  server: {fs: {deny: ['**/_env*', '**/client_secret*.json', '**/.env', '**/.env.*', '.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.demo/**', '**/AXCN-Lokal.html']}},
   plugins: [
     mode==='online' && trialBuild(),
     mode==='trial' && {

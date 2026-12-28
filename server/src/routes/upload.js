@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Router } from 'express'
 import multer from 'multer'
 import { d1, d1One } from '../d1.js'
-import { authenticate } from '../auth.js'
+import { authenticate, requireRole } from '../auth.js'
 import { uploadImage } from '../cloudinary.js'
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 4 * 1024 * 1024 } })
@@ -14,7 +14,10 @@ const MAX_UPLOADS_PER_DAY = 20
 
 export const uploadRouter = Router()
 
-uploadRouter.post('/upload', authenticate(true), upload.single('image'), async (req, res, next) => {
+uploadRouter.post('/upload', authenticate(true), requireRole('admin','korwil'), (req,res,next)=>{
+  if(process.env.AXCN_LEGACY_CLOUDINARY!=='1')return res.status(410).json({error:'Buka Profil dan pilih Foto ke Drive.'})
+  next()
+}, upload.single('image'), async (req, res, next) => {
   try {
     const recent = await d1One(
       "SELECT COUNT(*) as count FROM images WHERE owner_account_id = ? AND created_at > datetime('now', '-1 day')",

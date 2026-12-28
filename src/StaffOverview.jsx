@@ -19,7 +19,7 @@ export default function StaffOverview({role,data,go}){
     aria-label={'Lihat anggota '+group.area}>
     <span>{group.area} <b>{group.total}</b></span>
     <meter min="0" max={total||1} value={group.total} aria-label={'Anggota '+group.area}/>
-    <small>{group.avanza} Avanza · {group.xenia} Xenia</small>
+    <small>{group.avanza} Avanza · {group.xenia} Xenia{group.ertiga?` · ${group.ertiga} Ertiga`:''}</small>
    </button>)}
   </div>
   <div className="staff-links">

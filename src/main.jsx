@@ -1,10 +1,11 @@
 import React,{useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {OnlinePortal,PhotoUpload,PasswordPanel} from './OnlinePortal.jsx'
+import {OnlinePortal,PasswordPanel} from './OnlinePortal.jsx'
 import {trial,online,request,readSetting,writeSetting} from './api.js'
 import './styles/tokens.css'
 import './styles/sprint5.css'
 import {Login,Profile} from './Access.jsx'
+import GoogleMedia from './GoogleMedia.jsx'
 import VideoPreview from './VideoPreview.jsx'
 import Install from './Install.jsx'
 import Navbar from './Navbar.jsx'
@@ -77,7 +78,7 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
  <div className="notice"><a href={trial?"/#komunitas":"#komunitas"}>← Situs publik</a><button className="text-size" aria-pressed={large} onClick={()=>{enlarge(!large);writeSetting('large',large?'no':'yes')}}>{large?'Ukuran biasa':'Perbesar tulisan'}</button><span>{online?'Uji online · Data bersama · Keluar sebelum meninggalkan perangkat':'Prototipe AXCN · Data simulasi · Gunakan nama fiktif'}</span></div>
  {error&&<div role="alert">{error} <button onClick={()=>{fail('');reload(retry+1)}}>Muat ulang data</button></div>}
  {!data?!error&&<div className="skeleton" role="status">Memuat data…<div/><div/><div/></div>:page==='Beranda'?<Dashboard {...ctx} logout={exit} data={data} go={go}/>: page==='Media'&&!online&&ctx.me?<Media {...ctx}/>:page==='Anggota'?<Directory expire={expire} initialManage={focus==='accounts'} initialArea={focus.startsWith('area:')?focus.slice(5):''} startAdd={focus==='new-member'} {...ctx} members={data.members} accounts={data.accounts}/>:page==='Acara'?<Events {...ctx} roster={id=>request(role,'events',{action:'roster',id})} refresh={()=>reload(n=>n+1)} logout={exit} events={data.events} focus={focus}/>:<>
- <h1>Profil</h1><Install/><Profile {...ctx} events={data.events} go={go} logout={exit}/>{online&&ctx.me&&<div className="member-profile"><PasswordPanel expire={expire}/><PhotoUpload expire={expire}/><VideoPreview/></div>}</>}
+ <h1>Profil</h1><Install/><Profile {...ctx} events={data.events} go={go} logout={exit}/>{online&&ctx.me&&<div className="member-profile">{['admin','korwil'].includes(ctx.role)&&<GoogleMedia expire={expire}/>}<PasswordPanel expire={expire}/><VideoPreview/></div>}</>}
  </main></div>{notice&&!busy&&!error&&<div role="status" className="toast">{notice}<button onClick={()=>tell('')} aria-label="Tutup pemberitahuan">×</button></div>}{busy&&<div role="status" className="saving">Menyimpan…</div>}</div>
 }
 
@@ -101,7 +102,8 @@ function Site(){
   else window.scrollTo(0,0)
  },[route,session])
  const {portal,events,id}=readRoute(route)
- const initial={initialPage:events?'Acara':'Beranda',initialFocus:id}
+ const googleReturn=online&&new URLSearchParams(location.search).has('googleMedia')
+ const initial={initialPage:events?'Acara':googleReturn?'Profil':'Beranda',initialFocus:id}
  if(!portal)return <PublicHome selectedEvent={id}/>
  if(online)return <OnlinePortal key={route} App={App} {...initial}/>
  if(session===null)return <Login enter={enter}/>

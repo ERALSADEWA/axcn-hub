@@ -9,3 +9,8 @@ docs/
 *.key
 
 server/
+
+# Berkas privat dari pengelola backend dan Google OAuth
+_env
+_env.*
+client_secret*.json
