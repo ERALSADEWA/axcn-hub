@@ -32,6 +32,22 @@ async function serve(dir, work) {
   }
 }
 
+test('Tinjauan anggota tersimpan di SQLite sesudah restart dan hanya terlihat sesuai wilayah',async t=>{
+ const dir=scratch(t)
+ const decision={memberId:'2',status:'verified',version:0}
+ await serve(dir,async call=>{
+  await call('member-reviews','korwil',decision,403)
+  await call('member-reviews','user-6',decision)
+ })
+ await serve(dir,async call=>{
+  const {review}=(await call('members','user-7'))[2]
+  assert.equal(review.reviewer,'AX-007')
+  assert.equal(review.status,'verified')
+  assert.equal((await call('members','korwil'))[2].review,undefined)
+  await call('member-reviews','user-7',decision,400)
+ })
+})
+
 test('SQLite menjaga data lintas restart dan menolak penambahan di luar wilayah',async t=>{
   const dir = scratch(t)
   const member = {name:'Contoh Demo',area:'Serci',car:'Xenia'}

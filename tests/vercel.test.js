@@ -23,7 +23,7 @@ test('Hanya build demo Vercel yang mengaktifkan data browser',async()=>{
    const js=files.filter(f=>f.type==='chunk').map(f=>f.code).join('')
    assert.ok(!js.includes('x-demo-role'))
    assert.ok(!js.includes('demo-login'))
-   assert.doesNotMatch(js,/BNT-101|bayu@example.com/)
+   assert.doesNotMatch(js,/BNT-101|bayu@example.com|Simpan koreksi|Verifikasi formulir/)
    assert.ok(js.includes('same-origin'))
    assert.ok(js.includes('/sw.js'))
   }

@@ -8,13 +8,18 @@ async function inspect(page,stage){
  const issues=await page.evaluate(()=>{
   const issues=[]
   if(document.documentElement.scrollWidth>innerWidth)issues.push('Halaman terlalu lebar')
-  const controls=[...document.querySelectorAll('button,a[href],summary')].filter(el=>el.offsetWidth&&!el.matches('.skip'))
+  // Chromium dapat melaporkan lebar isi <details> tertutup. Ringkasannya tetap aktif.
+  function visible(el){
+   if(el.matches('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return false
+   return el.checkVisibility({visibilityProperty:true})
+  }
+  const controls=[...document.querySelectorAll('button,a[href],summary')].filter(el=>!el.matches('.skip')&&visible(el))
   for(const el of controls){
    const rect=el.getBoundingClientRect()
-   const label=el.getAttribute('aria-label')||el.innerText||el.querySelector('img')?.alt
+   const label=el.getAttribute('aria-label')?.trim()||el.innerText.trim()||el.querySelector('img')?.alt.trim()
    if(!label||rect.width<43.9||rect.height<43.9||rect.left< -1||rect.right>innerWidth+1||
      el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)
-    issues.push([label,rect.x,rect.width,rect.height,el.scrollWidth,el.scrollHeight])
+    issues.push([label||'Tanpa label: '+el.outerHTML.slice(0,100),rect.x,rect.width,rect.height,el.scrollWidth,el.scrollHeight])
    for(const other of controls){
     if(other===el||other.parentElement!==el.parentElement)continue
     const b=other.getBoundingClientRect()
@@ -23,14 +28,14 @@ async function inspect(page,stage){
    }
   }
   for(const selector of ['.ax-links a','.ax-photo-caption button','.bar nav button','.post:first-of-type .actions button']){
-   const row=[...document.querySelectorAll(selector)].filter(el=>el.offsetWidth)
+   const row=[...document.querySelectorAll(selector)].filter(visible)
    if(row.length<2)continue
    if(row.some(el=>el.offsetTop!==row[0].offsetTop||el.offsetHeight!==row[0].offsetHeight))
     issues.push([selector,'tidak sejajar'])
   }
   return issues
  })
- assert.deepEqual(issues,[],stage+' '+page.viewportSize().width+'px '+JSON.stringify(issues))
+ if(issues.length)assert.fail(stage+' '+page.viewportSize().width+'px · '+issues.length+' masalah '+JSON.stringify(issues.slice(0,4)))
 }
 
 async function run(){
@@ -73,13 +78,41 @@ async function run(){
   await button('Acara').click()
   await sweep('Acara')
   await button('Anggota').click()
+  const summaries=page.locator('.member-record > summary:visible')
+  assert.equal(await summaries.count(),8)
+  assert.equal(await page.locator('.member-review button:visible').count(),0)
   await sweep('Anggota')
+  await summaries.first().click()
+  await button('Verifikasi data').waitFor()
+  await button('Tandai untuk koreksi').waitFor()
+  assert.equal(await page.locator('.member-review button:visible').count(),2)
+  await inspect(page,'Satu detail terbuka')
+  await summaries.first().press('Enter')
+  await page.locator('.member-record[open]').waitFor({state:'detached'})
+  const search=page.getByRole('searchbox',{name:'Cari anggota'})
+  await search.fill('bnt-101')
+  assert.equal(await page.locator('.member-record').count(),1)
   const record=page.locator('.member-record').filter({hasText:'BNT-101'})
   await record.locator('summary').click()
   await record.getByText('ax001@example.com',{exact:true}).waitFor()
   await sweep('Detail anggota')
+  await record.getByRole('button',{name:'Tandai untuk koreksi'}).click()
+  await record.locator('select[name=reason]').selectOption({label:'Nama tidak cocok'})
+  await sweep('Koreksi formulir')
+  await button('Simpan koreksi').click()
+  await record.getByText(/Alasan koreksi.*Nama tidak cocok/).waitFor()
+  await button('Tinjau ulang').click()
+  await button('Verifikasi data').click()
+  await record.locator('.review-state[data-state=verified]').waitFor()
   await record.locator('summary').press('Enter')
   await record.locator('.member-info').waitFor({state:'hidden'})
+  await inspect(page,'Detail ditutup')
+  await button('Hapus filter').click()
+  await button(/^Terverifikasi/).click()
+  assert.equal(await page.locator('.member-record').count(),1)
+  await button('Hapus filter').click()
+  await page.getByLabel('Urutkan').selectOption('asc')
+  assert.equal(await page.locator('.member-name b').first().innerText(),'Ayu Lestari')
   await button('Kelola akun').click()
   await sweep('Akun')
   await button('Media').click()

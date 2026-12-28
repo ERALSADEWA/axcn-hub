@@ -18,6 +18,7 @@ export function seed(){
 function check(ok,message='Akses ditolak'){if(!ok) throw new Error(message)}
 function field(v,max=80){check(typeof v==='string' && v.trim() && v.length<=max,'Periksa isian formulir.');return v.trim()}
 const baseRoles = {member:'0',admin:'1',korwil:'4'}
+export const correctionReasons=['Nama tidak cocok','Wilayah tidak cocok','Mobil tidak cocok','Nomor anggota tidak cocok','Email perlu dikonfirmasi','Kemungkinan data ganda']
 // Contoh isian formulir yang tetap melekat ke ID anggota awal, terpisah dari akun login.
 const sampleForms=new Map([
  ['0',['BNT-101','ax001@example.com']],
@@ -60,17 +61,21 @@ export function handle(db,role,method,path,input={}){
  const me=db.members.find(m=>m.id===actor)
  const korwil=role==='korwil'||(me?.area==='Serci'&&['6','7'].includes(actor))
  const staff=role==='admin'||korwil
+ const canReview=m=>me&&m&&(role==='admin'||(korwil&&me.area===m.area))&&sampleForms.has(m.id)
  if(method==='GET'){
   if(path==='accounts'){
    check(role==='admin')
    return db.members.map(m=>({id:m.id,name:m.name,area:m.area,login:accounts.find(a=>a.id===m.id)?.login}))
   }
   if(path==='profile')return me?{korwil,login:account.login,email:account.email,name:me.name,area:me.area,car:me.car}:null
-  if(path==='members') return db.members.map(({id,name,area,car})=>{
+  if(path==='members') return db.members.map(member=>{
+   const {id,name,area,car}=member
    const row={name,area,car}
-   if(me&&(role==='admin'||(korwil&&me.area===area))&&sampleForms.has(id)){
+   if(canReview(member)){
     const [membershipNumber,email]=sampleForms.get(id)
     row.intake={membershipNumber,email,consent:true}
+    row.memberId=id
+    row.review=db.reviews?.[id]??{status:'pending',version:0}
    }
    return row
   })
@@ -78,7 +83,18 @@ export function handle(db,role,method,path,input={}){
   if(path==='posts') return db.posts.map(({likes,...p})=>({...p,count:likes.length,liked:likes.includes(actor)}))
  }
  check(method==='POST'&&me)
- if(path==='accounts'){
+ if(path==='member-reviews'){
+  const member=db.members.find(m=>m.id===input.memberId)
+  check(canReview(member))
+  const previous=db.reviews?.[member.id]??{status:'pending',version:0}
+  check(input.version===previous.version,'Data telah berubah. Muat ulang data sebelum meninjau lagi.')
+  const {status,reason}=input
+  check(previous.status==='pending'?['verified','correction'].includes(status):status==='pending','Status tinjauan tidak valid.')
+  if(status==='correction')check(correctionReasons.includes(reason),'Pilih alasan koreksi.')
+  db.reviews??={}
+  db.reviews[member.id]={status,version:previous.version+1,reviewer:account.login,at:new Date().toISOString(),
+   ...(status==='correction'&&{reason})}
+ } else if(path==='accounts'){
   check(role==='admin')
   check(db.members.some(m=>m.id===input.id),'Anggota tidak ditemukan.')
   check(!accounts.some(a=>a.id===input.id),'Akun sudah tersedia.')

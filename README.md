@@ -54,6 +54,15 @@ Di Finder atau [Portal demo](https://eralsadewa.github.io/axcn-hub/#portal), pil
 
 Nama, wilayah, mobil, nomor anggota resmi, email pengajuan akun dan persetujuan pendataan berasal dari contoh fiktif. Nomor anggota berbeda dari ID login. Anggota yang ditambah manual belum punya isian formulir. Mengisi formulir tidak membuat akun. Jangan memasukkan data pribadi ke demo.
 
+### Meninjau formulir di demo
+
+1. Pilih **Superadmin AX-002 → Anggota**. Cari `BNT-101` dan buka detail Raka. Pengurus dapat mencari nomor dan email hanya untuk formulir dalam cakupannya yang memiliki persetujuan.
+2. Pilih **Tandai untuk koreksi**, pilih alasan lalu simpan. Tindakan ini hanya mencatat status, tanpa mengirim pesan atau mengubah jawaban.
+3. Pilih **Tinjau ulang** untuk mengembalikan status ke Menunggu. Cocokkan data lalu pilih **Verifikasi data**. Nama akun peninjau dan waktu WIB muncul di detail. Tinjauan tidak memberi hak masuk. Superadmin tetap mengelola akun secara terpisah.
+4. Pilih status untuk menyaring hasil. Angka mengikuti pencarian, wilayah dan mobil. Korwil hanya menghitung formulir wilayahnya. **Tanpa formulir** berarti belum ada jawaban yang bisa ditinjau. Nomor anggota dan email bersifat opsional.
+
+Di Finder dan Pages, status simulasi tersimpan di penyimpanan browser jika tersedia. Di Vite lokal, SQLite menyimpan keputusan terakhir dan versi tinjauan. Jika dua pengurus membuka data yang sama, pengurus kedua perlu memuat ulang setelah pengurus pertama menyimpan. Gunakan data uji saja. Vercel mendukung pencarian dan pengurutan direktori. Tombol keputusan demo tidak tersedia di sana.
+
 **Integrasi untuk Opung.** Portal online masih menerima tiga kolom dari `GET /api/members`. Setelah ada verifikasi dan izin untuk pengurus, server dapat menyertakan `intake: { membershipNumber, email, consent }` hanya pada baris yang boleh dibaca Superadmin atau Korwil wilayah tersebut. Gunakan ID internal anggota untuk menghubungkan jawaban terverifikasi, jangan cocokkan berdasarkan nama. Opsi kosong bernilai `null`. Jangan kirim nomor atau email tanpa persetujuan. Pemeriksaan sesi, peran dan wilayah harus dilakukan server sebelum membentuk respons. Simpan Google Sheet secara privat. Tidak ada sinkronisasi otomatis.
 
 ## Cara menjalankan

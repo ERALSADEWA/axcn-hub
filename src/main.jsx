@@ -45,7 +45,7 @@ export function App({logout,expire,initialRole='member',initialPage='Beranda',in
     const keys=refreshPaths(path).filter(k=>k!=='accounts'||(!online&&role==='admin'))
     const patch=await Promise.all(keys.map(async key=>[key,await request(role,key)]))
     setData(previous=>({...previous,...Object.fromEntries(patch)}))
-    tell(({registrations:'Pendaftaran tersimpan',members:'Anggota ditambahkan',posts:'Kabar diterbitkan',accounts:'Akun dibuat'})[path]||'')
+    tell(({registrations:'Pendaftaran tersimpan',members:'Anggota ditambahkan',posts:'Kabar diterbitkan',accounts:'Akun dibuat','member-reviews':'Tinjauan demo tersimpan'})[path]||'')
    }catch(err){
     if(online&&err.status===401)expire()
     else fail('Sudah tersimpan. Muat ulang data untuk melihat perubahan.')

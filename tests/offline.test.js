@@ -23,6 +23,9 @@ test('Pendaftaran tanpa izin penyimpanan tidak membutuhkan jaringan',async()=>{
  await request('member','registrations',{id:'kopdar'})
  assert.equal((await request('member','events'))[0].registered,true)
  assert.equal((await request('guest','events'))[0].registered,false)
+ await request('korwil','member-reviews',{memberId:'0',status:'verified',version:0})
+ assert.equal((await request('admin','members'))[0].review.reviewer,'AX-005')
+ assert.equal((await request('member','members'))[0].review,undefined)
 })
 test('Pages sama dengan Finder publik dan bebas foto anggota',()=>{
  const html=fs.readFileSync('AXCN-Offline.html','utf8')
