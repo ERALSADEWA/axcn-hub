@@ -8,7 +8,7 @@ async function inspect(page,stage){
  const issues=await page.evaluate(()=>{
   const issues=[]
   if(document.documentElement.scrollWidth>innerWidth)issues.push('Halaman terlalu lebar')
-  const controls=[...document.querySelectorAll('button,a[href]')].filter(el=>el.offsetWidth&&!el.matches('.skip'))
+  const controls=[...document.querySelectorAll('button,a[href],summary')].filter(el=>el.offsetWidth&&!el.matches('.skip'))
   for(const el of controls){
    const rect=el.getBoundingClientRect()
    const label=el.getAttribute('aria-label')||el.innerText||el.querySelector('img')?.alt
@@ -74,6 +74,12 @@ async function run(){
   await sweep('Acara')
   await button('Anggota').click()
   await sweep('Anggota')
+  const record=page.locator('.member-record').filter({hasText:'BNT-101'})
+  await record.locator('summary').click()
+  await record.getByText('ax001@example.com',{exact:true}).waitFor()
+  await sweep('Detail anggota')
+  await record.locator('summary').press('Enter')
+  await record.locator('.member-info').waitFor({state:'hidden'})
   await button('Kelola akun').click()
   await sweep('Akun')
   await button('Media').click()

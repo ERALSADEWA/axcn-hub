@@ -23,6 +23,7 @@ test('Hanya build demo Vercel yang mengaktifkan data browser',async()=>{
    const js=files.filter(f=>f.type==='chunk').map(f=>f.code).join('')
    assert.ok(!js.includes('x-demo-role'))
    assert.ok(!js.includes('demo-login'))
+   assert.doesNotMatch(js,/BNT-101|bayu@example.com/)
    assert.ok(js.includes('same-origin'))
    assert.ok(js.includes('/sw.js'))
   }
@@ -49,6 +50,13 @@ test('Tab akun online hanya muncul untuk admin dan kedua rute tersedia melalui V
   assert.equal(profile.includes('Simpan sandi baru'),role!=='guest')
   assert.equal(html.includes('Nama Rahasia'),role!=='guest')
   assert.equal(html.includes('Kelola akun'),role==='admin')
+  assert.equal(html.includes('Data tambahan dari Google Form belum tersedia'),['admin','korwil'].includes(role))
+  assert.doesNotMatch(html,/BNT-101|Disetujui/)
+  const record={name:'Contoh',car:'Avanza',area:'Serci',intake:{membershipNumber:'TEST-90',email:'test90@example.com',consent:true}}
+  const directory=(area,member)=>renderToStaticMarkup(createElement(App,{initialPage:'Anggota',initialRole:role,initialData:{members:[member],profile:{role,area}}}))
+  assert.equal(directory('Serci',record).includes('TEST-90'),['admin','korwil'].includes(role))
+  assert.equal(directory('Tangkab',record).includes('test90@example.com'),role==='admin')
+  assert.doesNotMatch(directory('Serci',{...record,intake:{...record.intake,consent:false}}),/TEST-90|test90@example.com/)
  }
  const route=JSON.parse(readFileSync('vercel.json','utf8')).rewrites[0].source
  for(const name of ['register','unlinked-members','change-password'])assert.ok(route.includes(name))

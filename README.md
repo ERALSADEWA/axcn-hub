@@ -48,6 +48,14 @@ Masuk dengan nama lengkap, ID atau email fiktif. Contohnya Raka Pradana, AX-001 
 
 Endpoint simulasi POST `/api/demo-login` dan GET/POST `/api/accounts` membantu pengujian tanpa kata sandi. Untuk produksi, ganti login simulasi dengan sesi terverifikasi dan periksa hak akses di server. Jangan gunakan data asli.
 
+### Detail anggota dan Google Form
+
+Di Finder atau [Portal demo](https://eralsadewa.github.io/axcn-hub/#portal), pilih **Superadmin → Anggota → Raka Pradana** untuk membuka enam isian contoh. Tekan lagi untuk menutup. Coba **Korwil AX-005** untuk membandingkan Raka di Kota Tangerang dengan Ayu di Tangkab. Anggota biasa hanya melihat nama, wilayah dan mobil. Kedua Korwil Serci memiliki cakupan yang sama.
+
+Nama, wilayah, mobil, nomor anggota resmi, email pengajuan akun dan persetujuan pendataan berasal dari contoh fiktif. Nomor anggota berbeda dari ID login. Anggota yang ditambah manual belum punya isian formulir. Mengisi formulir tidak membuat akun. Jangan memasukkan data pribadi ke demo.
+
+**Integrasi untuk Opung.** Portal online masih menerima tiga kolom dari `GET /api/members`. Setelah ada verifikasi dan izin untuk pengurus, server dapat menyertakan `intake: { membershipNumber, email, consent }` hanya pada baris yang boleh dibaca Superadmin atau Korwil wilayah tersebut. Gunakan ID internal anggota untuk menghubungkan jawaban terverifikasi, jangan cocokkan berdasarkan nama. Opsi kosong bernilai `null`. Jangan kirim nomor atau email tanpa persetujuan. Pemeriksaan sesi, peran dan wilayah harus dilakukan server sebelum membentuk respons. Simpan Google Sheet secara privat. Tidak ada sinkronisasi otomatis.
+
 ## Cara menjalankan
 
 Buka `AXCN-Offline.html` untuk mencoba demo tanpa instalasi. Pilih **Portal anggota → Anggota**, tekan **Konfirmasi hadir**, lalu buka **Profil** untuk memeriksa hasilnya. Konfirmasi ini belum mencatat kehadiran di lokasi.

@@ -15,6 +15,21 @@ test('Delapan anggota dummy di tiga wilayah dan hanya tiga kolom publik',()=>{
  for(const m of members)assert.deepEqual(Object.keys(m),['name','area','car'])
  assert.equal(get('guest','profile'),null)
 })
+test('Detail formulir hanya untuk Superadmin dan Korwil yang berwenang, termasuk dua Korwil Serci',()=>{
+ const state=seed()
+ const rows=role=>handle(state,role,'GET','members')
+ for(const role of ['guest','member'])assert.ok(rows(role).every(m=>!('intake' in m)))
+ assert.equal(rows('admin').filter(m=>m.intake).length,8)
+ assert.deepEqual(rows('admin')[0].intake,{membershipNumber:'BNT-101',email:'ax001@example.com',consent:true})
+ for(const [id,area] of [['AX-005','Kota Tangerang'],['AX-007','Serci'],['AX-008','Serci']]){
+  const {key}=handle(state,'guest','POST','demo-login',{identifier:id})
+  for(const m of rows(key))assert.equal('intake' in m,m.area===area)
+ }
+ handle(state,'admin','POST','members',{name:'Raka Pradana',area:'Kota Tangerang',car:'Avanza'})
+ assert.equal(rows('admin').at(-1).intake,undefined)
+ assert.equal(rows('admin')[2].intake.membershipNumber,null)
+ assert.equal(rows('admin')[3].intake.email,null)
+})
 test('Cakupan Korwil dan nama sama',()=>{
  const entry={name:'Raka Pradana',area:'Serci',car:'Xenia'}
  for(const r of ['guest','member','korwil'])assert.throws(()=>post(r,'members',entry))
@@ -80,6 +95,11 @@ test('Render 38 kombinasi halaman, tema dan peran',async()=>{
  assert.equal(html.includes('>Media</button>'),initialRole!=='guest')
  if(initialPage==='Media')assert.equal(html.includes('Buat album'),initialRole==='admin')
  if(initialPage==='Anggota')assert.equal(html.includes('Tambah anggota'),['admin','korwil'].includes(initialRole))
+ if(initialPage==='Anggota'){
+  assert.equal((html.match(/<details /g)||[]).length,{member:0,admin:8,korwil:2,guest:0}[initialRole])
+  assert.equal(html.includes('ax001@example.com'),['admin','korwil'].includes(initialRole))
+  assert.equal(html.includes('BNT-108'),initialRole==='admin')
+ }
  if(initialPage==='Acara')assert.equal(html.includes('Jumlah penumpang'),initialRole!=='guest')
  }
  }

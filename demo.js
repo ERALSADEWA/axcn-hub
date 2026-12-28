@@ -18,6 +18,17 @@ export function seed(){
 function check(ok,message='Akses ditolak'){if(!ok) throw new Error(message)}
 function field(v,max=80){check(typeof v==='string' && v.trim() && v.length<=max,'Periksa isian formulir.');return v.trim()}
 const baseRoles = {member:'0',admin:'1',korwil:'4'}
+// Contoh isian formulir yang tetap melekat ke ID anggota awal, terpisah dari akun login.
+const sampleForms=new Map([
+ ['0',['BNT-101','ax001@example.com']],
+ ['1',['BNT-102','ax002@example.com']],
+ ['2',[null,'bayu@example.com']],
+ ['3',['BNT-104',null]],
+ ['4',['BNT-105','ax005@example.com']],
+ ['5',[null,null]],
+ ['6',['BNT-107','ax007@example.com']],
+ ['7',['BNT-108','ax008@example.com']]
+])
 function demoAccounts(db){
  if(!db.accounts){
   db.accounts=Object.entries(baseRoles).map(([key,id])=>({key,id}))
@@ -55,7 +66,14 @@ export function handle(db,role,method,path,input={}){
    return db.members.map(m=>({id:m.id,name:m.name,area:m.area,login:accounts.find(a=>a.id===m.id)?.login}))
   }
   if(path==='profile')return me?{korwil,login:account.login,email:account.email,name:me.name,area:me.area,car:me.car}:null
-  if(path==='members') return db.members.map(({name,area,car})=>({name,area,car}))
+  if(path==='members') return db.members.map(({id,name,area,car})=>{
+   const row={name,area,car}
+   if(me&&(role==='admin'||(korwil&&me.area===area))&&sampleForms.has(id)){
+    const [membershipNumber,email]=sampleForms.get(id)
+    row.intake={membershipNumber,email,consent:true}
+   }
+   return row
+  })
   if(path==='events') return db.events.map(e=>({...e,registered:!!me&&db.registrations.some(r=>r.actor===actor&&r.event===e.id)}))
   if(path==='posts') return db.posts.map(({likes,...p})=>({...p,count:likes.length,liked:likes.includes(actor)}))
  }

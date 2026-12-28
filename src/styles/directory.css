@@ -1,0 +1,44 @@
+.directory-scope{margin:0 0 12px;color:var(--soft);font-size:14px}
+.member-list{padding:0}
+.member-list>p{padding:var(--space)}
+.member-list>*+*{border-top:1px solid var(--line)}
+.member-line{
+ display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;
+ align-items:center;gap:0 16px;padding:14px var(--space);min-height:72px
+}
+.member-line:not(summary){grid-template-columns:42px minmax(0,1fr) auto}
+.member-name,.member-info dd{min-width:0;overflow-wrap:anywhere}
+.member-car{font-size:15px}
+summary.member-line{list-style:none;cursor:pointer;touch-action:manipulation}
+summary.member-line::-webkit-details-marker{display:none}
+summary.member-line:focus-visible{outline-offset:-4px}
+.member-toggle{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ color:var(--red);font-size:14px;font-weight:650;min-width:92px;min-height:44px;
+ border:1px solid var(--line);border-radius:8px
+}
+.member-toggle:after{
+ content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;
+ transform:translateY(-2px) rotate(45deg)
+}
+.member-record[open] .member-toggle:after{transform:translateY(2px) rotate(225deg)}
+.member-record[open] .member-toggle span:first-child,
+.member-record:not([open]) .member-toggle span:last-child{display:none}
+.member-record[open] .member-toggle,summary:hover .member-toggle{border-color:currentColor}
+summary:active .member-toggle{background:var(--red);color:var(--on)}
+.member-info{margin:0 var(--space) var(--space);padding:16px;background:var(--bg);border-radius:10px}
+.member-info h2{font-size:18px;letter-spacing:normal}
+.member-info p{color:var(--soft);font-size:14px;margin-top:4px}
+.member-info dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:16px 0 0}
+.member-info dl div{border-top:1px solid var(--line);padding-top:10px}
+.member-info dt{color:var(--soft);font-size:14px}
+.member-info dd{font-weight:600;margin:2px 0 0}
+@media(max-width:600px){
+ .member-line,.member-line:not(summary){grid-template-columns:36px minmax(0,1fr) auto;column-gap:10px;padding:14px}
+ .member-line .avatar{grid-row:1/3;width:36px;height:36px}
+ .member-car{grid-column:2;grid-row:2;font-size:14px;color:var(--soft)}
+ .member-toggle{grid-column:3;grid-row:1/3;min-width:74px;gap:7px}
+ .member-info{margin:0 12px 12px;padding:14px}
+ .member-info dl{grid-template-columns:minmax(0,1fr)}
+ .member-line{scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
