@@ -87,7 +87,41 @@ export function attendance(e,input,now=Date.now()){
 export function describeEvent(event,actor,mine,count,present,now=Date.now()){
  const {owner,center,code,until,open,...visible}=event
  const manage=canHost(event,actor)
- const live=!!open&&event.date===todayWIB(now)&&(event.method==='gps'||until>now)
- return {...visible,version:2,manage,registered:!!mine,attendedAt:mine?.attendedAt??null,count,present,
+ const waiting=waitNumber(event.capacity,mine?.position)
+ const live=!event.cancelled&&!!open&&event.date===todayWIB(now)&&(event.method==='gps'||until>now)
+ return {...visible,version:2,manage,registered:!!mine&&!waiting,attendedAt:mine?.attendedAt??null,
+  waiting,queued:waitNumber(event.capacity,count),count:Math.min(count,event.capacity??Infinity),present,
   open:live,...(manage&&live&&code?{code,until}:{}),...(manage&&center?{center}:{})}
+}
+
+export function capacityOf(value){
+ if(value==null||value==='')return null
+ requireEvent(Number.isInteger(value)&&value>=1&&value<=10000,'Isi kuota 1 sampai 10.000 atau kosongkan jika tanpa batas.')
+ return value
+}
+export function planChanges(e,input,total,present){
+ requireEvent(!e.cancelled&&!present&&e.date>=todayWIB(),'Kegiatan telah berakhir, dibatalkan, atau sudah ada yang hadir.')
+ requireEvent((e.revision??0)===input.revision,'Acara sudah berubah. Perbarui daftar dan coba lagi.',409)
+ const base={open:false,code:null,until:null,revision:input.revision+1}
+ if(input.action==='cancel')return {...base,cancelled:true}
+ requireEvent(input.action==='edit','Tindakan tidak dikenal.')
+ const next=eventInput(input)
+ const capacity=capacityOf(input.capacity)
+ const confirmed=Math.min(total,e.capacity??Infinity)
+ requireEvent(!capacity||capacity>=confirmed,'Kuota tidak boleh lebih kecil dari jumlah peserta yang mendapat tempat.')
+ if(total){
+  requireEvent(JSON.stringify(next.questions)===JSON.stringify(e.questions??[])&&
+    JSON.stringify(next.profileFields)===JSON.stringify(e.profileFields??[]),
+    'Sudah ada peserta. Pertanyaan dan data profil tidak dapat diubah.')
+ }
+ return {...base,...next,capacity}
+}
+export function correction(e,input,row,waiting){
+ requireEvent(!e.cancelled&&e.date<=todayWIB()&&row&&!waiting,'Hanya peserta terdaftar pada hari acara atau setelahnya yang dapat dikoreksi.')
+ requireEvent(typeof input.present==='boolean'&&input.present!==!!row.attendedAt&&input.previous===(row.attendedAt??null),
+   'Status peserta sudah berubah. Perbarui daftar.',409)
+ return {reason:clean(input.reason,180),at:input.present?Date.now():null}
+}
+export function waitNumber(capacity,position){
+ return capacity&&position>capacity?position-capacity:0
 }

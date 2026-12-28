@@ -71,7 +71,7 @@ test('Halaman Vercel membatasi sumber daya dan framing, API mempertahankan no-st
  const byPath=path=>Object.fromEntries(headers.find(rule=>rule.source===path).headers.map(h=>[h.key,h.value]))
  const all=byPath('/(.*)')
  const policy=all['Content-Security-Policy'].split(';').map(d=>d.trim())
- for(const rule of ["default-src 'self'","script-src 'self'","style-src 'self'","connect-src 'self'","frame-ancestors 'none'","object-src 'none'","base-uri 'none'","form-action 'self'","img-src 'self' data: blob: https://res.cloudinary.com"])assert.ok(policy.includes(rule),rule)
+ for(const rule of ["default-src 'self'","script-src 'self'","style-src 'self'","connect-src 'self'","frame-ancestors 'none'","object-src 'none'","base-uri 'none'","form-action 'self'","img-src 'self' data: blob: https://res.cloudinary.com https://tile.openstreetmap.org"])assert.ok(policy.includes(rule),rule)
  assert.ok(policy.includes('frame-src https://www.youtube-nocookie.com'))
  assert.equal(all['X-Frame-Options'],'DENY')
  assert.equal(all['X-Content-Type-Options'],'nosniff')

@@ -8,6 +8,11 @@ AXCN Banten Hub membantu anggota Avanza Xenia Community Nusantara Regional Bante
 
 ### Kegiatan dan absensi
 
+**Anggota** bisa memilih **Perbesar tulisan** di portal. Buka **Acara**, pilih **Saya ikut**, lalu isi pertanyaan tambahan jika ada. **Daftar tunggu** berarti belum mendapat tempat. Tekan **Cek apakah sudah terdaftar** untuk melihat antrean terbaru. Saat tiba, buka acara yang sudah diikuti. Tekan **Absen dengan lokasi** atau gunakan kode dari panitia. Jika kamera tidak tersedia, ketik kode lalu pilih **Catat kehadiran**.
+
+**Panitia** bisa memilih titik kumpul di peta atau mengisi koordinat. Batas lokasi 100 meter. Di panel Panitia, pilih **Ubah kegiatan**, **Salin kegiatan**, atau **Batalkan kegiatan**. Buka daftar peserta untuk mengoreksi kehadiran dengan alasan dan mengunduh rekap Excel. Fitur kuota dan koreksi online memerlukan migrasi 007.
+
+
 Di [mode uji Superadmin](https://axcn-banten-web.vercel.app/uji/#admin), buka **Acara → Buat kegiatan**. Untuk mencoba langsung, gunakan tanggal hari ini. Buat pertanyaan bila perlu, lalu buka **Panitia → Buka absensi**. Ganti peran ke Anggota di tab yang sama untuk memilih **Saya ikut** dan mencoba absen. Kembali ke Superadmin untuk melihat peserta. Muat ulang untuk menghapus simulasi.
 
 Untuk penggunaan lintas perangkat, ikuti [panduan API dan migrasi kegiatan](server/KEGIATAN.md). Kegiatan online tetap memakai API lama sampai pemilik backend mengaktifkan versi baru. Mode uji terpisah dari data bersama.

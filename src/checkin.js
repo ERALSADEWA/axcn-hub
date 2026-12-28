@@ -9,9 +9,11 @@ export async function locate(){
  if(accuracy>50)throw Error('Akurasi lokasi '+Math.ceil(accuracy)+' m. Coba lagi hingga akurasi 50 m atau lebih baik.')
  return {lat,lng,accuracy,timestamp:p.timestamp}
 }
-export function qrPath(code){
- const qr=new QRCode(1,0)
+export const qrPath=code=>qrImage(code).path
+export function qrImage(code){
+ const qr=new QRCode(0,0)
  qr.addData(code)
  qr.make()
- return qr.modules.map((row,y)=>row.map((dark,x)=>dark?'M'+(4+x)+' '+(4+y)+'h1v1h-1z':'').join('')).join('')
+ const path=qr.modules.map((row,y)=>row.map((dark,x)=>dark?'M'+(4+x)+' '+(4+y)+'h1v1h-1z':'').join('')).join('')
+ return {path,size:qr.modules.length+8}
 }

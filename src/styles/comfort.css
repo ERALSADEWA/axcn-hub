@@ -1,0 +1,63 @@
+.app .notice{gap:6px 16px;margin:12px 0 20px}
+.app .notice span{font-size:14px}
+.app .text-size{border:1px solid var(--soft);color:var(--ink);background:var(--card);padding:9px 15px}
+.app .text-size[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.app .wrap:not(.bar) :is(button,input:not([type=checkbox],[type=radio]),select){min-height:48px}
+.app .activities :is(button,label,.activity-when,.activity-count),.app .hero-actions button,.app .notice button{font-size:16px}
+.app .activities small,.app .member-profile small,.app .hero .hero-profile{font-size:15px;line-height:1.55}
+.app .activity-title time small{font-size:13px}
+.app .activities .primary,.app .hero-actions .primary{min-height:52px;font-size:18px}
+.app .activity-guide{font-size:17px;line-height:1.6;margin:0 0 16px}
+.calendar-choice,.map-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.activities .calendar-choice label{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.activities .calendar-choice input{width:auto;flex:1}
+.map-choice{margin:8px 0 18px}
+.map-choice a{display:inline-block;padding:10px 0;color:var(--ink)}
+.meet-map{display:block;width:100%;aspect-ratio:512/320;background:var(--bg);cursor:crosshair}
+.map-buttons button,.confirm-action button:not(.primary){border:1px solid var(--soft)}
+.confirm-action{margin-top:12px;border-left:4px solid var(--red);padding:10px 12px;background:var(--bg)}
+.app .cancelled{font-weight:650;color:var(--red)}
+.app .activity.ended{opacity:1}
+.member-id{display:grid;gap:12px;margin:20px 0;justify-items:center}
+.member-id svg{width:min(100%,220px);height:auto}
+.reminders{display:grid;gap:3px;margin:12px 0;border-left:4px solid var(--red);background:var(--card)}
+.app .reminders button{text-align:left;justify-content:start;overflow-wrap:anywhere;font-size:16px}
+.app #kabar{scroll-margin-top:90px}
+.app[data-large=true] #portal-content{font-size:20px;overflow-wrap:anywhere}
+.app[data-large=true] #portal-content :is(button,input,textarea,select,label,p,li,dl,dd,dt,.activity-when,.activity-count,.host-tools,.feed-title){font-size:19px;line-height:1.55;white-space:normal}
+.app[data-large=true] #portal-content :is(small,.notice span,.notice a,.hero-progress){font-size:17px;line-height:1.55}
+.app[data-large=true] .activity-list{grid-template-columns:minmax(0,1fr)}
+.app[data-large=true] .activity-title time{min-width:68px}
+.app .activities button{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .app .notice{justify-content:space-between}
+ .app .notice span{flex-basis:100%}
+ .app .activities .feed-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .app .activities .feed-filter button{padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+ .app .activities .feed-filter button[aria-pressed=true]{color:var(--on);background:var(--red)}
+ .app .activity-actions,.app .activity-heading{gap:8px}
+ .app .activities :is(.activity-actions,.registration,.checkin,.joined) button,.app .activity-heading .activity-actions{width:100%}
+ .app .activities .activity-heading .activity-actions button{flex:1 1 128px;padding-inline:6px}
+ .app .activity-content{padding:18px 16px}
+ .app .activity-title{align-items:flex-start;gap:12px}
+ .app .activity-qr strong{font-size:20px;letter-spacing:0}
+ .app .activities .activity-form{padding:18px 15px}
+ .app .calendar-choice label{width:100%}
+ .app[data-large=true] .activity-pair{grid-template-columns:minmax(0,1fr)}
+ .app .hero-actions button{width:100%}
+ .app .bar nav button{min-height:56px;font-weight:650}
+}
+@media(prefers-reduced-motion:no-preference){
+ .app .confirm-action,.app .reminders,.app .member-id svg,.app .map-choice{animation:comfort-in .22s ease-out}
+ @keyframes comfort-in{from{opacity:0;transform:translateY(5px)}}
+}
+.app .activity-title{scroll-margin-top:16px}
+.app .activity-title:focus{outline-offset:6px}
+.app .activity-actions>*,.app .activity-qr>div,.app .reminders button{min-width:0}
+.app .activities .activity-qr strong{white-space:nowrap}
+.app .activities .host-inner .activity-actions>button{min-width:44px}
+@media(max-width:600px){
+ .app .notice .text-size{min-width:44px;padding:8px 10px}
+ .app[data-large=true] .notice .text-size{width:100%}
+ .app .activity-qr>div{flex-basis:100%}
+}

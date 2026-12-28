@@ -1,11 +1,16 @@
 import React,{useState} from 'react'
 import {eventInput,todayWIB} from '../server/src/eventRules.js'
+import MeetingMap from './MeetingMap.jsx'
 import {locate} from './checkin.js'
 
-export default function ActivityForm({save,cancel}){
- const [questions,set]=useState([])
- const [method,select]=useState('qr')
- const [point,move]=useState({lat:'',lng:''})
+export default function ActivityForm({save,cancel,source,editing,planning}){
+ const locked=editing&&source.count>0
+ const initialQuestions=source?.extra&&!editing
+  ?[{key:'passengers',label:'Jumlah penumpang selain pengemudi',type:'select',required:true,options:['0','1','2','3','4','5','6']},...(source.questions??[])]
+  :source?.questions??[]
+ const [questions,set]=useState(()=>initialQuestions.map(q=>({...q,id:q.key,choices:q.options?.join(', ')??''})))
+ const [method,select]=useState(source?.method??'qr')
+ const [point,move]=useState(source?.center??{lat:'',lng:''})
  const [error,fail]=useState('')
  const [finding,wait]=useState(false)
  function change(id,patch){set(list=>list.map(q=>q.id===id?{...q,...patch}:q))}
@@ -23,28 +28,33 @@ export default function ActivityForm({save,cancel}){
   try{
    const event=eventInput({...fields,required:!!fields.required,method,
     center:{lat:parseFloat(point.lat),lng:parseFloat(point.lng)},
-    profileFields:['login','email'].filter(k=>fields[k]),
+    profileFields:locked?source.profileFields:['login','email'].filter(k=>fields[k]),
     questions:questions.map(q=>({...q,options:q.choices.split(',').map(s=>s.trim())}))})
-   if(await save('events',{action:'create',...event}))cancel()
+   const capacity=fields.capacity?Number(fields.capacity):null
+   if(await save('events',{action:editing?'edit':'create',...(editing?{id:source.id,revision:source.revision}:{}),...event,capacity}))cancel()
   }catch(err){fail(err.message)}
  }
  return <form className="activity-form panel" onSubmit={submit}>
-  <h2>Buat kegiatan</h2>
+  <h2>{editing?'Ubah kegiatan':source?'Salin kegiatan':'Buat kegiatan'}</h2>
+  {editing&&<p>Menyimpan perubahan akan menutup absensi. Beri tahu peserta setelah menyimpan.</p>}
+  {source&&!editing&&<p>Daftar peserta dan kehadiran dimulai dari kosong.</p>}
   <fieldset><legend>Waktu dan tempat</legend>
    <div className="activity-pair">
-    <label>Nama kegiatan<input required name="name" maxLength={90} placeholder="Kopdar akhir pekan"/></label>
-    <label>Jenis kegiatan<select name="type">{['Kopdar','Kopsan','Touring','Sosial','Anniversary','Lainnya'].map(t=><option key={t}>{t}</option>)}</select></label>
-    <label>Tanggal<input type="date" name="date" required defaultValue={todayWIB()} min={todayWIB()}/></label>
-    <label>Jam mulai (WIB)<input type="time" name="time" defaultValue="09:00" required/></label>
+    <label>Nama kegiatan<input required autoFocus name="name" defaultValue={source?.name} maxLength={90} placeholder="Kopdar akhir pekan"/></label>
+    <label>Jenis kegiatan<select name="type" defaultValue={source?.type}>{['Kopdar','Kopsan','Touring','Sosial','Anniversary','Lainnya'].map(t=><option key={t}>{t}</option>)}</select></label>
+    <label>Tanggal<input type="date" name="date" required defaultValue={editing?source.date:todayWIB()} min={todayWIB()}/></label>
+    <label>Jam mulai (WIB)<input type="time" name="time" defaultValue={source?.time.replace('.',':')??'09:00'} required/></label>
    </div>
-   <label>Tempat bertemu<input required name="place" maxLength={140} placeholder="Nama tempat dan patokan"/></label>
-   <label className="activity-check"><input name="required" type="checkbox"/>Wajib untuk seluruh anggota</label>
+   <label>Tempat bertemu<input required name="place" defaultValue={source?.place} maxLength={140} placeholder="Nama tempat dan patokan"/></label>
+    {planning&&<label>Batas peserta (opsional)<input type="number" inputMode="numeric" min="1" max="10000" name="capacity" defaultValue={source?.capacity??''} placeholder="Tanpa batas"/><small>Jika penuh, peserta berikutnya masuk daftar tunggu.</small></label>}
+   <label className="activity-check"><input defaultChecked={source?.required} name="required"  type="checkbox"/>Wajib untuk seluruh anggota</label>
   </fieldset>
-  <fieldset><legend>Formulir peserta</legend>
+  <fieldset disabled={locked}><legend>Formulir peserta</legend>
+   {locked&&<p>Isian terkunci karena sudah ada peserta.</p>}
    <p>Nama, wilayah, dan mobil sudah tersedia dari profil. Tanpa pertanyaan tambahan, anggota cukup menekan “Saya ikut”.</p>
    <div className="activity-actions">
-    <label className="activity-check"><input type="checkbox" name="email"/>Sertakan email akun</label>
-    <label className="activity-check"><input type="checkbox" name="login"/>Sertakan ID login</label>
+    <label className="activity-check"><input type="checkbox" name="email" defaultChecked={source?.profileFields?.includes('email')}/>Sertakan email akun</label>
+    <label className="activity-check"><input type="checkbox" name="login" defaultChecked={source?.profileFields?.includes('login')}/>Sertakan ID login</label>
    </div>
    {questions.map((q,i)=><div key={q.id} className="question-row">
     <div className="activity-pair">
@@ -72,6 +82,7 @@ export default function ActivityForm({save,cancel}){
    {method==='gps'&&<>
     <p>Tentukan pusat area kumpul. Gunakan lokasi perangkat jika kamu sudah di tempat, atau salin koordinat dari peta.</p>
     <button className="activity-outline" type="button" disabled={finding} onClick={find}>{finding?'Mencari lokasi…':'Gunakan lokasi saya'}</button>
+    <MeetingMap point={point} move={move}/>
     <div className="activity-pair">{['lat','lng'].map(k=><label key={k}>{k==='lat'?'Lintang':'Bujur'}
      <input required type="number" step="any" min={k==='lat'?-90:-180} max={k==='lat'?90:180} value={point[k]} onChange={e=>move({...point,[k]:e.target.value})}/>
     </label>)}</div>
@@ -79,6 +90,6 @@ export default function ActivityForm({save,cancel}){
    <small>Panitia membuka absensi pada hari kegiatan sesuai waktu WIB.</small>
   </fieldset>
   {error&&<p role="alert">{error}</p>}
-  <div className="activity-actions"><button className="primary" disabled={finding}>Terbitkan kegiatan</button><button type="button" onClick={cancel}>Batal</button></div>
+  <div className="activity-actions"><button className="primary" disabled={finding}>{editing?'Simpan perubahan':'Terbitkan kegiatan'}</button><button type="button" onClick={cancel}>Batal</button></div>
  </form>
 }

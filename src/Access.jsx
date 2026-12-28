@@ -1,6 +1,8 @@
 import React,{useState} from 'react'
 import {online,request} from './api.js'
 import {ArchiveCover,EntryHeader} from './Brand.jsx'
+import {todayWIB} from '../server/src/eventRules.js'
+import {qrImage} from './checkin.js'
 import Avatar from './Avatar.jsx'
 import {roles} from './Navbar.jsx'
 import './styles/access.css'
@@ -63,18 +65,28 @@ export function Accounts({accounts,save}){
  </article>
 }
 
+function Identity({login}){
+ const [show,toggle]=useState(false)
+ const image=show?qrImage('AXCN-ID:'+encodeURIComponent(login)):null
+ return <div className="member-id">
+  <button className="primary" aria-expanded={show} onClick={()=>toggle(!show)}>{show?'Tutup QR':'Tampilkan QR anggota'}</button>
+  {image&&<><svg role="img" aria-label="QR ID anggota" viewBox={'0 0 '+image.size+' '+image.size} shapeRendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d={image.path} fill="black"/></svg>
+  <small>QR ini berisi ID anggota. Untuk absen, buka menu Acara.</small></>}
+ </div>
+}
 export function Profile({me,role,events,go,logout}){
  if(!me)return <article><h2>Mode pengunjung</h2><button className="link" onClick={logout}>Masuk ke portal</button></article>
- const joined=events.filter(e=>e.registered)
+ const joined=events.filter(e=>e.registered||e.waiting).sort((a,b)=>b.date.localeCompare(a.date))
  return <div className="member-profile">
   <article>
    <div className="row"><Avatar name={me.name}/><div><h2>{me.name}</h2><small>{roles[role]||'Anggota'} · {me.area}</small></div></div>
+   {me.login&&<Identity login={me.login}/>}
    <dl>{[[online?'ID':'ID demo',me.login],[online?'Email':'Email demo',me.email],['Mobil',me.car]].map(([label,value])=>
     <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
    <button className="link" onClick={logout}>{online?'Keluar dari akun':'Keluar dari demo'}</button>
   </article>
-  <article><h2>Acara saya</h2>
-   {joined.length?joined.map(e=><button className="joined-event" key={e.id} onClick={()=>go('Acara',e.id)}><b>{e.name} ↗</b><small>{new Date(e.date+'T12:00:00').toLocaleDateString('id-ID',{dateStyle:'long'})} · {e.place} · {e.time} WIB · {e.attendedAt?'Hadir':e.open?'Absensi dibuka':'Terdaftar'}</small></button>):<p>Belum ada acara yang kamu ikuti.</p>}
+  <article><h2>Acara saya</h2><p>Hadir di {joined.filter(e=>e.attendedAt).length} kegiatan</p>
+   {joined.length?joined.map(e=><button className="joined-event" key={e.id} onClick={()=>go('Acara',e.id)}><b>{e.name} ↗</b><small>{new Date(e.date+'T12:00:00').toLocaleDateString('id-ID',{dateStyle:'long'})} · {e.place} · {e.time} WIB · {e.cancelled?'Dibatalkan':e.attendedAt?'Hadir':e.date<todayWIB()?(e.waiting?'Tidak mendapat tempat':'Tidak hadir'):e.waiting?'Antrean '+e.waiting:e.open?'Absensi dibuka':'Terdaftar'}</small></button>):<p>Belum ada acara yang kamu ikuti.</p>}
    <button className="primary" onClick={()=>go('Acara')}>Lihat agenda →</button>
   </article>
  </div>

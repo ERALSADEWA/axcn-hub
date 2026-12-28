@@ -1,4 +1,4 @@
-import {eventInput,collectAnswers,controlEvent,attendance,describeEvent,canHost,todayWIB} from './server/src/eventRules.js'
+import {capacityOf,planChanges,correction,waitNumber,eventInput,collectAnswers,controlEvent,attendance,describeEvent,canHost,todayWIB} from './server/src/eventRules.js'
 export const areas=['Kota Tangerang','Tangkab','Serci']
 export function normalizeArea(area){
  return /^Serci [12]$/i.test(area)?'Serci':area
@@ -83,7 +83,8 @@ export function handle(db,role,method,path,input={}){
   })
   if(path==='events')return db.events.map(e=>{
    const rows=db.registrations.filter(r=>r.event===e.id)
-   return describeEvent({method:'qr',...e},viewer,rows.find(r=>r.actor===actor),rows.length,rows.filter(r=>r.attendedAt).length)
+   const index=rows.findIndex(r=>r.actor===actor)
+   return describeEvent({method:'qr',revision:0,...e,planning:true},viewer,index<0?null:{...rows[index],position:index+1},rows.length,rows.filter(r=>r.attendedAt).length)
   })
   if(path==='posts') return db.posts.map(({likes,...p})=>({...p,count:likes.length,liked:likes.includes(actor)}))
  }
@@ -119,7 +120,7 @@ export function handle(db,role,method,path,input={}){
  } else if(path==='events'){
   if(input.action==='create'){
    check(staff)
-   const event={...eventInput(input),id:'kegiatan-'+db.events.length,owner:actor}
+   const event={...eventInput(input),capacity:capacityOf(input.capacity),revision:0,id:'kegiatan-'+db.events.length,owner:actor}
    db.events.unshift(event)
    return {ok:true,id:event.id}
   }
@@ -127,9 +128,25 @@ export function handle(db,role,method,path,input={}){
   check(event,'Acara tidak ditemukan.')
   event.method??='qr'
   const rows=db.registrations.filter(r=>r.event===event.id)
-  if(input.action==='attend'){
+  const place=r=>waitNumber(event.capacity,rows.indexOf(r)+1)
+  check(!event.cancelled||input.action==='roster','Kegiatan sudah dibatalkan.')
+  if(input.action==='edit'||input.action==='cancel'){
+   check(canHost(event,viewer))
+   Object.assign(event,planChanges(event,input,rows.length,rows.some(r=>r.attendedAt)))
+  }else if(input.action==='leave'){
+   const mine=rows.find(r=>r.actor===actor)
+   check(mine&&!mine.attendedAt&&event.date>=todayWIB(),'Keikutsertaan tidak dapat dibatalkan.')
+   db.registrations=db.registrations.filter(r=>r!==mine)
+  }else if(input.action==='correct'){
+   check(canHost(event,viewer))
+   const row=rows.find(r=>r.actor===input.participant)
+   const change=correction(event,input,row,place(row))
+   ;(db.attendanceChanges??=[]).push({actor,event:event.id,participant:row.actor,previous:row.attendedAt,...change})
+   Object.assign(row,{attendedAt:change.at,reason:change.reason})
+  }else if(input.action==='attend'){
    const mine=rows.find(r=>r.actor===actor)
    check(mine,'Daftar lebih dulu untuk mengisi absensi.')
+   check(!place(mine),'Masih dalam daftar tunggu.')
    mine.attendedAt??=attendance(event,input)
   }else if(input.action==='roster'){
    check(canHost(event,viewer))
@@ -137,12 +154,18 @@ export function handle(db,role,method,path,input={}){
     const {name,car,area}=db.members.find(m=>m.id===r.actor)
     const person=accounts.find(a=>a.id===r.actor)
     const details=Object.fromEntries((event.profileFields??[]).map(k=>[k,person?.[k]]))
-    return {name,area,car,...details,answers:r.answers??{},attendedAt:r.attendedAt,passengers:r.passengers}
+    return {name,area,car,participant:r.actor,waiting:place(r),reason:r.reason,...details,answers:r.answers??{},attendedAt:r.attendedAt,passengers:r.passengers}
    })
-  }else Object.assign(event,controlEvent(event,viewer,input.action))
+  }else{
+   const renew=input.action==='renew'
+   if(renew)check(event.open&&event.code&&event.code===input.previous,'Absensi berubah. Perbarui daftar.')
+   Object.assign(event,controlEvent(event,viewer,renew?'open':input.action))
+  }
  } else if(path==='registrations'){
   const event=db.events.find(e=>e.id===input.id)
   check(event,'Acara tidak ditemukan.')
+  check(!event.cancelled,'Kegiatan sudah dibatalkan.')
+  check((input.revision??0)===(event.revision??0),'Kegiatan berubah. Perbarui daftar dan periksa kembali formulir.')
   if(db.registrations.some(r=>r.actor===actor&&r.event===event.id))return {exists:true}
   const passengers=Number(input.passengers)
   if(event.extra)check(input.passengers!==''&&Number.isInteger(passengers)&&passengers>=0&&passengers<=6,'Isi jumlah penumpang 0–6.')

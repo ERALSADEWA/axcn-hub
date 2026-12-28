@@ -5,7 +5,7 @@ export function feedResults(posts,filter,query){
 }
 export function upcoming(events,now=new Date()){
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(now)
- return events.filter(e=>e.date>=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+ return events.filter(e=>!e.cancelled&&e.date>=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
 }
 export function refreshPaths(path){
  if(['posts','comments','likes'].includes(path))return ['posts']
